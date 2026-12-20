@@ -1,0 +1,34 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{d}/documents {
+    function uref() { return /databases/$(d)/documents/usuarios/$(request.auth.uid); }
+    function owner() { return request.auth != null && request.auth.token.email == 'admin@contyconse.com'; }
+    function staff() { return request.auth != null && exists(uref()); }
+    function admin() { return owner() || (staff() && get(uref()).data.rol == 'admin'); }
+    function comercial() { return admin() || (staff() && get(uref()).data.rol == 'vendedor'); }
+
+    match /usuarios/{u} {
+      allow get: if (request.auth != null && request.auth.uid == u) || admin();
+      allow list, write: if admin();
+    }
+    match /motos/{i} { allow read: if staff(); allow write: if comercial(); }
+    match /clientes/{i} { allow read: if staff(); allow write: if comercial(); }
+    match /ventas/{i} { allow read: if staff(); allow write: if comercial(); }
+    match /prospectos/{i} { allow read: if staff(); allow write: if comercial(); }
+    match /creditos/{i} { allow read, write: if staff(); }
+    match /pagos/{i} { allow read, write: if staff(); }
+    match /gestiones/{i} { allow read, write: if staff(); }
+    match /catalogo/{i} { allow read: if true; allow write: if staff(); }
+    match /portal/{i} { allow get: if true; allow list, write: if staff(); }
+    match /solicitudes/{i} {
+      allow create: if request.resource.data.keys().hasOnly(['n','tel','mo','f'])
+        && request.resource.data.n is string && request.resource.data.n.size() < 100;
+      allow read, delete: if comercial();
+    }
+    match /avisos/{i} {
+      allow create: if request.resource.data.keys().hasOnly(['ced','cl','c','mn','f'])
+        && request.resource.data.cl is string && request.resource.data.cl.size() < 100;
+      allow read, delete: if staff();
+    }
+  }
+}
