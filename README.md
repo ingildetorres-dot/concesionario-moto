@@ -31,3 +31,14 @@ Plantilla de WhatsApp (categoría Utilidad), cuerpo con 5 variables:
 
 El cron corre todos los días a las 8:00 a.m. (Colombia): avisa 5 y 2 días antes, el día del vencimiento, y 1 y 5 días después. No repite envíos (colección `envios`).
 Redeploy después de crear las variables.
+
+## Taller
+Pestañas **Taller**, **Citas taller** y **Repuestos** (admin, vendedor y el rol nuevo **mecánico**).
+- Órdenes de trabajo: cliente, moto (si se la compró al concesionario se elige con motor y chasis), kilometraje, tipo de servicio (revisión de garantía, mantenimiento, reparación…), diagnóstico, mecánico, repuestos y mano de obra, descuento, abonos, entrega, aviso por WhatsApp e impresión. Al entregar se descuenta el stock.
+- Historial de servicio por moto.
+- Citas de taller: el cliente las pide desde la Tienda pública ("Agendar cita de taller"); se confirman, se cancelan o se convierten en orden con "Recibir moto".
+- Repuestos y servicios: costo, precio, stock, mínimo y entradas de mercancía; aviso de stock bajo.
+- El portal del cliente muestra el estado de su moto en el taller.
+- Resumen y Finanzas incluyen los ingresos y la utilidad del taller.
+
+**Vuelve a pegar las reglas de Firestore** (colecciones nuevas: ordenes, repuestos, citas_taller, citas_web).

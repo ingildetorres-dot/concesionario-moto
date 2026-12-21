@@ -6,15 +6,24 @@ service cloud.firestore {
     function staff() { return request.auth != null && exists(uref()); }
     function admin() { return owner() || (staff() && get(uref()).data.rol == 'admin'); }
     function comercial() { return admin() || (staff() && get(uref()).data.rol == 'vendedor'); }
+    function taller() { return comercial() || (staff() && get(uref()).data.rol == 'mecanico'); }
 
     match /usuarios/{u} {
       allow get: if (request.auth != null && request.auth.uid == u) || admin();
       allow list, write: if admin();
     }
     match /motos/{i} { allow read: if staff(); allow write: if comercial(); }
-    match /clientes/{i} { allow read: if staff(); allow write: if comercial(); }
+    match /clientes/{i} { allow read: if staff(); allow write: if taller(); }
     match /ventas/{i} { allow read: if staff(); allow write: if comercial(); }
     match /prospectos/{i} { allow read: if staff(); allow write: if comercial(); }
+    match /ordenes/{i} { allow read: if staff(); allow write: if taller(); }
+    match /repuestos/{i} { allow read: if staff(); allow write: if taller(); }
+    match /citas_taller/{i} { allow read: if staff(); allow write: if taller(); }
+    match /citas_web/{i} {
+      allow create: if request.resource.data.keys().hasOnly(['n','tel','moto','sv','f','h'])
+        && request.resource.data.n is string && request.resource.data.n.size() < 100;
+      allow read, delete: if taller();
+    }
     match /creditos/{i} { allow read, write: if staff(); }
     match /pagos/{i} { allow read, write: if staff(); }
     match /gestiones/{i} { allow read, write: if staff(); }
