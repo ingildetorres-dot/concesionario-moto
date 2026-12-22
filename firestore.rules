@@ -42,6 +42,8 @@ service cloud.firestore {
     match /pagos/{i} { allow read, write: if staff(); }
     match /gestiones/{i} { allow read, write: if staff(); }
     match /catalogo/{i} { allow read: if true; allow write: if staff(); }
+    match /fotos/{i} { allow read: if true; allow write: if comercial() && request.resource.data.f.size() <= 6; }
+    match /fotos_th/{i} { allow read: if true; allow write: if comercial(); }
     match /portal/{i} { allow get: if true; allow list, write: if staff(); }
     match /solicitudes/{i} {
       allow create: if request.resource.data.keys().hasOnly(['n','tel','mo','f'])

@@ -82,3 +82,7 @@ Ajustes › Verificación de pagos: pega la dirección `cconse-xxxx@contypos.app
 - Pago **Por revisar**: el lector no entendió el monto; el admin lo corrige en Pagos › Ver correo.
 
 **Vuelve a pegar las reglas de Firestore** (colecciones nuevas: categorias, config, pagos_banco, alertas_pago).
+
+## Fotos de productos
+En **Inventario** y **Productos** cada producto tiene el botón 📷 con el número de fotos (gris si tiene menos de 4). Se pueden subir hasta 6 desde la cámara o la galería; la primera es la principal en la tienda. Las fotos se comprimen en el dispositivo (unos 130 KB cada una) y se guardan en Firestore (`fotos` y `fotos_th`), así que funcionan en el plan gratis de Firebase. En la tienda la tarjeta muestra la foto principal y **Ver fotos** abre la galería.
+**Vuelve a pegar las reglas de Firestore** (colecciones nuevas: fotos, fotos_th).
