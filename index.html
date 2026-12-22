@@ -4,8 +4,8 @@
 <title>Conty Concesionarios</title>
 <link rel="icon" href="icon.png">
 <style>
-:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f5f6f8;--c:#fff;--t:#14171c;--m:#6b7280;--b:#e3e6ea;--p:#1b2a6b;--pl:#e4e8f7;--r:#c0392b;--rl:#fbe3e0;--y:#b7791f;--yl:#fdf0d5;--bl:#dbeafe;--bt:#1d4ed8}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1216;--c:#181c22;--t:#eceff3;--m:#9aa3af;--b:#2a3038;--p:#ff8a3d;--pl:#3a2410;--r:#ff7b6e;--rl:#40201c;--y:#f5c04a;--yl:#3d2f10;--bl:#16284a;--bt:#8ab4ff}}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f5f6f8;--c:#fff;--t:#14171c;--m:#6b7280;--b:#e3e6ea;--p:#1b2a6b;--pl:#e4e8f7;--r:#c0392b;--rl:#fbe3e0;--y:#b7791f;--yl:#fdf0d5;--g:#0b7a3e;--gl:#dcf5e6;--bl:#dbeafe;--bt:#1d4ed8}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1216;--c:#181c22;--t:#eceff3;--m:#9aa3af;--b:#2a3038;--p:#ff8a3d;--pl:#3a2410;--r:#ff7b6e;--rl:#40201c;--y:#f5c04a;--yl:#3d2f10;--g:#3ddc84;--gl:#143b27;--bl:#16284a;--bt:#8ab4ff}}
 *{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--t);font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
 header{position:sticky;top:env(safe-area-inset-top,0px);background:var(--c);border-bottom:1px solid var(--b);z-index:5}
@@ -36,8 +36,9 @@ input,select,textarea{width:100%;margin-top:3px;padding:9px;border:1px solid var
 #m>div{background:var(--c);max-width:640px;margin:auto;border-radius:16px;padding:16px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:end}.row>*{flex:1;min-width:120px}.big{font-size:26px;font-weight:800;color:var(--p)}
 </style></head><body>
-<header><div class="br" style="display:flex;align-items:center;gap:10px"><img src="logo.png" alt="Conty Concesionarios" style="height:40px;background:#fff;border-radius:8px"><span style="flex:1"></span><button class="btn s sm" id="so" onclick="salir()">Salir</button></div><nav id="nv"></nav></header>
+<header><div class="br" style="display:flex;align-items:center;gap:10px"><img src="logo.png" alt="Conty Concesionarios" style="height:40px;background:#fff;border-radius:8px"><b id="nb" style="font-size:15px"></b><span style="flex:1"></span><button class="btn s sm" id="so" onclick="salir()">Salir</button></div><nav id="nv"></nav></header>
 <div id="lg" style="position:fixed;inset:0;z-index:30;background:var(--bg);display:none;align-items:center;justify-content:center;padding:16px;overflow:auto"><div class="card" style="max-width:420px;width:100%;padding:0;overflow:hidden"><img src="portada.jpg" alt="Conty Concesionarios" style="width:100%;display:block"><div style="padding:14px"><label>Correo<input id="le" type="email"></label><label style="margin-top:8px">Contraseña<input id="lp" type="password"></label><p><button class="btn" onclick="lin(0)">Entrar</button> <button class="btn s" onclick="lin(1)">Crear cuenta</button></p><small id="lm" style="color:var(--r)"></small><p><button class="btn s" onclick="pub('tienda')">Ver catálogo</button> <button class="btn s" onclick="pub('portal')">Portal del cliente</button></p></div></div></div>
+<div id="toast" onclick="this.style.display='none';location.hash='pag'" style="display:none;position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:25;background:var(--p);color:#fff;padding:12px 16px;border-radius:12px;box-shadow:0 6px 24px #0004;font-weight:600;max-width:calc(100vw - 24px);cursor:pointer"></div>
 <main id="v"></main><div id="m" onclick="if(event.target==this)X()"><div id="mb"></div></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
@@ -49,21 +50,45 @@ fm=n=>'$'+Math.round(n).toLocaleString('es-CO'),MORA=.02,COM=.01,
 pmt=(P,r,n)=>r?P*r/(1-Math.pow(1+r,-n)):P/n,
 ET=['Nuevo prospecto','Contactado','Cotización enviada','Estudio de crédito','Crédito aprobado','Venta cerrada'];
 let db=null,uid=Date.now()%1e9;
-const emptyDB=()=>({m:[],cli:[],c:[],v:[],pag:[],ges:[],p:[],o:[],r:[],ct:[]}),es=x=>String(x??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const emptyDB=()=>({m:[],cli:[],c:[],v:[],pag:[],ges:[],p:[],o:[],r:[],ct:[],cat:[]}),es=x=>String(x??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 
 const cli=i=>db.cli.find(x=>x.id==i)||{n:'—'},mo=i=>db.m.find(x=>x.id==i)||{},cr=i=>db.c.find(x=>x.id==i);
-const nm=m=>m.ma+' '+m.mo;
+const nm=m=>((m.ma||'')+' '+(m.mo||'')).trim();
+const DEFCATS=[{id:'motos',n:'Motos',modo:'u',ic:'🏍️',campos:[{k:'cc',l:'Cilindraje'},{k:'mt',l:'N.º motor'},{k:'ch',l:'N.º chasis'}],ser:'ch',iva:19,gar:24,tienda:1},
+{id:'cel',n:'Celulares',modo:'u',ic:'📱',campos:[{k:'cap',l:'Capacidad'},{k:'imei',l:'IMEI'}],ser:'imei',iva:19,gar:12,tienda:1},
+{id:'llantas',n:'Llantas',modo:'c',ic:'🛞',campos:[],ser:'',iva:19,gar:6,tienda:1},
+{id:'bat',n:'Baterías',modo:'c',ic:'🔋',campos:[],ser:'',iva:19,gar:12,tienda:1},
+{id:'acc',n:'Accesorios',modo:'c',ic:'🪖',campos:[],ser:'',iva:19,gar:3,tienda:1},
+{id:'rep',n:'Repuestos',modo:'c',ic:'🔧',campos:[],ser:'',iva:19,gar:3,tienda:0}];
+const cats=()=>db&&db.cat&&db.cat.length?db.cat:DEFCATS,ca=i=>cats().find(x=>x.id==i)||{id:i,n:i||'Otros',modo:'c',ic:'📦',campos:[],ser:'',iva:19,gar:0,tienda:0},
+catM=m=>m.cat||'motos',catR=r=>r.t=='Servicio'?'':(r.cat||'rep'),
+serial=m=>{let c=ca(catM(m));return c.ser?String(m[c.ser]||''):''},
+detM=m=>{let c=ca(catM(m)),f=c.campos.find(f=>f.k!=c.ser);return f&&m[f.k]?(f.k=='cc'?m[f.k]+' cc':String(m[f.k])):''},
+detAll=m=>{let c=ca(catM(m));return c.campos.filter(f=>f.k!=c.ser&&m[f.k]).map(f=>f.k=='cc'?m[f.k]+' cc':f.l+': '+m[f.k]).join(' · ')},
+itemsDe=v=>v.items||[{k:'u',id:v.m,d:nm(mo(v.m)),s:mo(v.m).ch||'',c:1,p:v.pr,co:+mo(v.m).co||0,cat:'motos',iva:19,gar:24}],
+vCosto=v=>itemsDe(v).reduce((a,i)=>a+(+i.c||0)*(+i.co||0),0),
+vDesc=v=>itemsDe(v).map(i=>(i.c>1?i.c+' × ':'')+i.d).join(', '),
+cDesc=c=>c.desc||nm(mo(c.m)),cCat=c=>c.cat||'motos',
+itU=m=>({k:'u',id:m.id,d:nm(m),s:serial(m),c:1,p:+m.pr,co:+m.co||0,cat:catM(m),iva:+ca(catM(m)).iva||0,gar:+ca(catM(m)).gar||0}),
+itQ=(r,c)=>({k:'q',id:r.id,d:r.n,s:'',c,p:+r.pr,co:+r.co||0,cat:catR(r),iva:+ca(catR(r)).iva||0,gar:+ca(catR(r)).gar||0});
 function mkCred(cl,mid,saldo,ini,n,r,start,paid){let v=pmt(saldo,r/100,n),c={id:'C'+(++uid),cl,m:mid,f:start,sal:saldo,ini,n,r,cuotas:[]};
 for(let i=1;i<=n;i++)c.cuotas.push({n:i,venc:MS(start,i),v,p:i<=paid?v:0});db.c.push(c);return c}
-function sell(mid,cl,t,d,ini,n,r,vend,f,paid){let m=mo(mid),neto=m.pr-d,cd='';m.e='Vendida';
-if(t=='f'){cd=mkCred(cl,mid,neto-ini,ini,n,r,f,paid).id}
-db.v.push({id:'V'+(++uid),f,m:mid,cl,vd:vend,t,pr:m.pr,d,ini:t=='c'?neto:ini,c:cd})}
+function venta(items,cl,t,d,ini,n,r,vend,f,paid,extra){let tot=items.reduce((a,i)=>a+i.c*i.p,0),neto=tot-d,cd='',u=items.find(i=>i.k=='u'),
+main=Object.entries(items.reduce((o,i)=>(o[i.cat]=(o[i.cat]||0)+i.c*i.p,o),{})).sort((a,b)=>b[1]-a[1])[0][0];
+items.forEach(i=>{if(i.k=='u'){let m=mo(i.id);if(m.id)m.e='Vendida'}else{let x=rp(i.id);if(x)x.st=(+x.st||0)-i.c}});
+if(t=='f'){let c=mkCred(cl,u?u.id:'',neto-ini,ini,n,r,f,paid);c.desc=items.map(i=>(i.c>1?i.c+' × ':'')+i.d).join(', ');c.cat=main;cd=c.id}
+let v={id:'V'+(++uid),f,m:u?u.id:'',cl,vd:vend,t,pr:tot,d,ini:t=='c'?neto:ini,c:cd,items,...(extra||{})};db.v.push(v);return v}
 function seedDB(){db={...emptyDB(),cli:[{id:'c1',n:'Carlos Gómez',ced:'1037555111',tel:'3001112233',ciu:'Bello'},{id:'c2',n:'Laura Ríos',ced:'43222333',tel:'3104445566',ciu:'Medellín'},{id:'c3',n:'Andrés Mejía',ced:'71888999',tel:'3207778899',ciu:'Itagüí'}]};
 [['Yamaha','FZ 150',150,'Negro',8500000,7300000],['Honda','CB 160F',160,'Rojo',9800000,8500000],['Suzuki','Gixxer 150',150,'Azul',9200000,8000000],['AKT','NKD 125',125,'Negro',5600000,4800000],['Bajaj','Pulsar NS 200',200,'Rojo',13500000,11800000],['Yamaha','MT-03',321,'Azul',24900000,22000000],['Honda','XR 190L',190,'Blanco',12900000,11000000],['Auteco','Victory 125',125,'Gris',5200000,4400000]]
 .forEach((a,i)=>db.m.push({id:'m'+(i+1),ma:a[0],mo:a[1],cc:a[2],col:a[3],pr:a[4],co:a[5],mt:'MT'+(70100+i*37),ch:'9FC'+(88200+i*91),se:i%2?'Medellín':'Bello',ing:A(H,-20-i*9),e:i==5?'Reservada':'Disponible'}));
-sell('m1','c1','f',0,2000000,4,2,'Sofía',MS(H,-4),2);sell('m2','c2','f',0,2500000,12,1.8,'Mateo',MS(H,-2),2);sell('m3','c3','c',200000,0,0,0,'Sofía',A(H,-5));
+db.cat=JSON.parse(JSON.stringify(DEFCATS));venta([itU(mo('m1'))],'c1','f',0,2000000,4,2,'Sofía',MS(H,-4),2);venta([itU(mo('m2'))],'c2','f',0,2500000,12,1.8,'Mateo',MS(H,-2),2);venta([itU(mo('m3'))],'c3','c',200000,0,0,0,'Sofía',A(H,-5));
 db.p=[['Julián Torres','3151112222','Honda CB 160F',0],['María Pérez','3162223333','Yamaha FZ 150',1],['Sergio Díaz','3173334444','Bajaj Pulsar NS 200',2],['Paula Soto','3184445555','AKT NKD 125',3],['Éder Ruiz','3195556666','Auteco Victory 125',4],['Nora Cano','3206667777','Honda XR 190L',5]].map((a,i)=>({id:'p'+i,n:a[0],tel:a[1],mo:a[2],e:a[3],vd:i%2?'Mateo':'Sofía',f:A(H,-i*3)}));
-db.ges.push({c:db.c[0].id,f:A(H,-6),t:'Llamada',nota:'Prometió pagar la próxima semana',prom:A(H,-2)});seedTaller()}
+db.ges.push({c:db.c[0].id,f:A(H,-6),t:'Llamada',nota:'Prometió pagar la próxima semana',prom:A(H,-2)});seedTaller();
+[['Apple','iPhone 15 Pro','256 GB','Titanio',5400000,4600000,'356789104512340'],['Samsung','Galaxy S24 Ultra','512 GB','Negro',5900000,5000000,'352341117788990'],['Xiaomi','Redmi Note 13 Pro','256 GB','Azul',1500000,1150000,'861234056789012'],['Apple','iPhone 14','128 GB','Blanco',3300000,2750000,'353918765432109']]
+.forEach((a,i)=>db.m.push({id:'k'+(i+1),cat:'cel',ma:a[0],mo:a[1],cap:a[2],col:a[3],pr:a[4],co:a[5],imei:a[6],se:'Bello',ing:A(H,-10-i*4),e:'Disponible'}));
+[['Llanta Michelin Pilot Street 100/80-17','llantas',150000,210000,12,4],['Llanta IRC 90/90-18','llantas',95000,140000,8,3],['Batería Yuasa YTX7L-BS','bat',120000,175000,10,3],['Batería MAC 12V 9Ah','bat',95000,145000,2,3],['Casco certificado Shaft','acc',160000,240000,6,2],['Impermeable 2 piezas','acc',45000,75000,15,4]]
+.forEach((a,i)=>db.r.push({id:'q'+(i+1),n:a[0],t:'Repuesto',cat:a[1],co:a[2],pr:a[3],st:a[4],mn:a[5]}));
+venta([itU(mo('k1'))],'c2','f',0,1000000,12,2.5,'Mateo',MS(H,-1),1);venta([itQ(rp('q1'),2),itQ(rp('q3'),1)],'c3','c',0,0,0,0,'Sofía',A(H,-2),0)}
 const est=x=>{if(x.p>=x.v-.5)return'Pagada';let d=dif(H,x.venc);return d>0?'Vencida':x.p>0?'Pagada parcialmente':d>=-5?'Próxima a vencer':'Pendiente'},
 mora=x=>{let d=dif(H,x.venc);return d>0&&x.p<x.v-.5?(x.v-x.p)*MORA*d/30:0},
 tg=e=>'<span class="t '+({Pagada:'',Vencida:'r',Disponible:'',Reservada:'y',Vendida:'b'}[e]??'y')+'">'+e+'</span>',
@@ -73,75 +98,105 @@ dmax=c=>Math.max(0,...c.cuotas.filter(x=>est(x)=='Vencida').map(x=>dif(H,x.venc)
 opt=(a,v,l,s,ph)=>(ph?'<option value="">'+ph+'</option>':'')+a.map(x=>`<option value="${v(x)}" ${v(x)==s?'selected':''}>${l(x)}</option>`).join(''),
 bars=o=>{let mx=Math.max(1,...Object.values(o));return Object.entries(o).map(([k,v])=>`<div class="bar"><span>${k}</span><i style="width:${v/mx*55}%"></i>${fm(v)}</div>`).join('')},
 tbl=(h,r)=>`<div class="w"><table><tr>${h.map(x=>'<th>'+x+'</th>').join('')}</tr>${r.map(x=>'<tr>'+x.map(y=>'<td>'+y+'</td>').join('')+'</tr>').join('')}</table></div>`;
-const M=h=>{q('#mb').innerHTML=h;q('#m').style.display='block'},X=()=>q('#m').style.display='none';
-const V={},nav=[['dash','Resumen'],['pos','POS'],['inv','Inventario'],['crm','CRM'],['cred','Créditos'],['tal','Taller'],['cit','Citas taller'],['rep','Repuestos'],['cob','Cobranza'],['fin','Finanzas'],['tienda','Tienda'],['portal','Portal'],['usr','Usuarios']];let cur='dash';
-function go(){if(!db)return;cur=location.hash.slice(1);if(!V[cur]||!ok(cur))cur=ok('dash')?'dash':ok('cob')?'cob':ok('tal')?'tal':'tienda';q('#nv').innerHTML=nav.filter(n=>ok(n[0])).map(n=>`<button class="${n[0]==cur?'on':''}" onclick="location.hash='${n[0]}'">${n[1]}</button>`).join('');q('#v').innerHTML=V[cur]();if(cur=='pos')ps();scrollTo(0,0)}
+const M=h=>{q('#mb').innerHTML=h;q('#m').style.display='block'},X=()=>{ESP=null;q('#m').style.display='none'};
+const V={},nav=[['dash','Resumen'],['pos','POS'],['inv','Inventario'],['crm','CRM'],['cred','Créditos'],['tal','Taller'],['cit','Citas taller'],['rep','Productos'],['pag','Pagos'],['cob','Cobranza'],['fin','Finanzas'],['tienda','Tienda'],['portal','Portal'],['usr','Usuarios'],['aj','Ajustes']];let cur='dash';
+function go(){if(!db)return;cur=location.hash.slice(1);if(!V[cur]||!ok(cur))cur=ok('dash')?'dash':ok('cob')?'cob':ok('tal')?'tal':'tienda';q('#nv').innerHTML=nav.filter(n=>ok(n[0])).map(n=>`<button class="${n[0]==cur?'on':''}" onclick="location.hash='${n[0]}'">${n[1]}</button>`).join('');q('#nb').textContent=(CFG.negocio||{}).nombre||'';q('#v').innerHTML=V[cur]();if(cur=='pos')ps();scrollTo(0,0)}
 onhashchange=go;
 // ---- Resumen
 V.dash=()=>{let mes=H.slice(0,7),vs=db.v.filter(x=>x.f.startsWith(mes)),tot=vs.reduce((s,x)=>s+x.pr-x.d,0),
-cost=vs.reduce((s,x)=>s+mo(x.m).co,0),cart=db.c.reduce((s,c)=>s+pend(c),0),ven=db.c.reduce((s,c)=>s+vcd(c),0),
+cost=vs.reduce((s,x)=>s+vCosto(x),0),cart=db.c.reduce((s,c)=>s+pend(c),0),ven=db.c.reduce((s,c)=>s+vcd(c),0),
 rec=db.pag.filter(x=>x.f.startsWith(mes)).reduce((s,x)=>s+x.mn,0),fin=vs.filter(x=>x.t=='f').length,
-inv=db.m.filter(x=>x.e=='Disponible'||x.e=='Reservada'),conv=db.p.length?Math.round(db.p.filter(x=>x.e==5).length/db.p.length*100):0,
-mar=db.m.reduce((o,m)=>{if(m.e=='Vendida')o[m.ma]=(o[m.ma]||0)+m.pr;return o},{});
-return`<div class="g"><div class="k"><small>Ventas del mes</small><b>${fm(tot)}</b></div><div class="k"><small>Motos vendidas</small><b>${vs.length}</b></div>
+inv=db.m.filter(x=>x.e=='Disponible'||x.e=='Reservada'),vinv=inv.reduce((s,x)=>s+(+x.co||0),0)+db.r.filter(r=>catR(r)).reduce((s,r)=>s+Math.max(0,+r.st||0)*(+r.co||0),0),
+conv=db.p.length?Math.round(db.p.filter(x=>x.e==5).length/db.p.length*100):0,pc={};
+db.v.forEach(v=>itemsDe(v).forEach(i=>{let n=ca(i.cat).n;pc[n]=(pc[n]||0)+i.c*i.p}));
+return`<div class="g"><div class="k"><small>Ventas del mes</small><b>${fm(tot)}</b></div><div class="k"><small>Ventas realizadas</small><b>${vs.length}</b></div>
 <div class="k"><small>Ticket promedio</small><b>${fm(vs.length?tot/vs.length:0)}</b></div><div class="k"><small>Conversión comercial</small><b>${conv}%</b></div>
 <div class="k"><small>Financiadas / contado</small><b>${fin} / ${vs.length-fin}</b></div><div class="k"><small>Margen bruto</small><b>${tot?Math.round((tot-cost)/tot*100):0}%</b></div>
 <div class="k"><small>Cartera total</small><b>${fm(cart)}</b></div><div class="k"><small>Cartera vencida</small><b style="color:var(--r)">${fm(ven)}</b></div>
 <div class="k"><small>Índice de morosidad</small><b>${cart?(ven/cart*100).toFixed(1):0}%</b></div><div class="k"><small>Recaudo del mes</small><b>${fm(rec)}</b></div>
-<div class="k"><small>Unidades disponibles</small><b>${db.m.filter(x=>x.e=='Disponible').length}</b></div><div class="k"><small>Valor inventario</small><b>${fm(inv.reduce((s,x)=>s+x.co,0))}</b></div></div>
-${kTaller()}<div class="g" style="margin-top:12px"><div class="card"><h3>Ventas por marca</h3>${bars(mar)||'Sin ventas'}</div><div class="card"><h3>Aging de cartera</h3>${bars(aging())}</div></div>`};
+<div class="k"><small>Productos por unidad disponibles</small><b>${db.m.filter(x=>x.e=='Disponible').length}</b></div><div class="k"><small>Valor inventario</small><b>${fm(vinv)}</b></div></div>
+${kCat()}${kTaller()}<div class="g" style="margin-top:12px"><div class="card"><h3>Ventas por categoría</h3>${bars(pc)||'Sin ventas'}</div><div class="card"><h3>Aging de cartera</h3>${bars(aging())}</div></div>`};
+const kCat=()=>{let mes=H.slice(0,7),o={};cats().forEach(c=>o[c.id]={n:c.ic+' '+es(c.n),v:0,u:0,co:0,car:0,ven:0});
+db.v.filter(v=>v.f.startsWith(mes)).forEach(v=>{let f=(v.pr-v.d)/(v.pr||1);itemsDe(v).forEach(i=>{let x=o[i.cat]||(o[i.cat]={n:es(ca(i.cat).n),v:0,u:0,co:0,car:0,ven:0});x.v+=i.c*i.p*f;x.u+=+i.c;x.co+=i.c*i.co})});
+db.c.forEach(c=>{let x=o[cCat(c)];if(x){x.car+=pend(c);x.ven+=vcd(c)}});
+let R=Object.values(o).filter(x=>x.v||x.car);
+return R.length?`<div class="card" style="margin-top:12px"><h3>Por categoría</h3><small style="color:var(--m)">Ventas, unidades y margen de este mes · cartera y morosidad actuales</small>${tbl(['Categoría','Ventas del mes','Unidades','Margen','Cartera','Morosidad'],R.map(x=>[x.n,fm(x.v),x.u,x.v?Math.round((x.v-x.co)/x.v*100)+'%':'—',fm(x.car),x.car?'<b style="color:'+(x.ven/x.car>.1?'var(--r)':'inherit')+'">'+(x.ven/x.car*100).toFixed(1)+'%</b>':'—']))}</div>`:''};
 function aging(){let o={'Al día':0,'1–30 días':0,'31–60 días':0,'61–90 días':0,'+90 días':0};db.c.forEach(c=>c.cuotas.forEach(x=>{let r=x.v-x.p;if(r<.5)return;let d=dif(H,x.venc);o[d<=0?'Al día':d<=30?'1–30 días':d<=60?'31–60 días':d<=90?'61–90 días':'+90 días']+=r}));return o}
 // ---- POS
-let P={m:'',c:'',t:'f',d:0,i:2000000,n:12,r:2,v:'Sofía',nn:'',nc:'',nt:''};
-V.pos=()=>`<div class="card"><h3>Punto de venta de motocicletas</h3><div class="g">
-<label>Motocicleta<select onchange="P.m=this.value;ps()">${opt(db.m.filter(x=>x.e=='Disponible'),x=>x.id,x=>nm(x)+' · '+fm(x.pr),P.m,'Seleccionar')}</select></label>
-<label>Cliente<select onchange="P.c=this.value;ps()">${opt(db.cli,x=>x.id,x=>x.n,P.c,'Nuevo cliente')}</select></label>
+let P={cart:[],c:'',t:'f',d:0,i:0,n:12,r:2,v:'',nn:'',nc:'',nt:'',fc:'',me:'ef'};
+const posOpts=()=>{let c=P.fc||cats()[0].id,k=ca(c);return k.modo=='u'?db.m.filter(m=>catM(m)==c&&m.e=='Disponible'&&!P.cart.some(i=>i.k=='u'&&i.id==m.id)).map(m=>({v:'u:'+m.id,l:nm(m)+(detM(m)?' · '+detM(m):'')+(serial(m)?' · '+serial(m):'')+' · '+fm(m.pr)})):db.r.filter(r=>catR(r)==c&&(+r.st||0)>0).map(r=>({v:'q:'+r.id,l:r.n+' · '+fm(r.pr)+' · stock '+r.st}))};
+V.pos=()=>`<div class="card"><h3>Punto de venta</h3><div class="row"><label>Categoría<select onchange="P.fc=this.value;go()">${opt(cats(),x=>x.id,x=>x.ic+' '+es(x.n),P.fc||cats()[0].id)}</select></label><label style="flex:2">Producto<select id="pp">${opt(posOpts(),x=>x.v,x=>es(x.l),'','Seleccionar')}</select></label><label style="max-width:110px">Cantidad<input id="pq" type="number" value="1" min="1"></label><button class="btn s" onclick="addCart()">Agregar</button></div>
+<div id="cart" style="margin-top:10px"></div></div>
+<div class="card"><div class="g"><label>Cliente<select onchange="P.c=this.value;ps()">${opt(db.cli,x=>x.id,x=>es(x.n),P.c,'Nuevo cliente')}</select></label>
 <label>Vendedor<select onchange="P.v=this.value">${opt(vend(),x=>x,x=>x,P.v)}</select></label>
-<label>Tipo de venta<select onchange="P.t=this.value;ps()"><option value="f" ${P.t=='f'?'selected':''}>Financiada por cuotas</option><option value="c" ${P.t=='c'?'selected':''}>De contado</option></select></label></div>
-<div class="g" style="margin-top:8px"><label>Nuevo cliente: nombre<input oninput="P.nn=this.value"></label><label>Cédula<input oninput="P.nc=this.value"></label><label>WhatsApp<input oninput="P.nt=this.value"></label></div>
+<label>Tipo de venta<select onchange="P.t=this.value;ps()"><option value="f" ${P.t=='f'?'selected':''}>Financiada por cuotas</option><option value="c" ${P.t=='c'?'selected':''}>De contado</option></select></label>
+<label>Forma de pago<select onchange="P.me=this.value"><option value="ef" ${P.me=='ef'?'selected':''}>Efectivo</option>${ROL!='mecanico'?`<option value="tr" ${P.me=='tr'?'selected':''}>Transferencia o QR (verificada con el banco)</option>`:''}</select></label></div>
+<div class="g" style="margin-top:8px"><label>Nuevo cliente: nombre<input value="${es(P.nn)}" oninput="P.nn=this.value"></label><label>Cédula<input value="${es(P.nc)}" oninput="P.nc=this.value"></label><label>WhatsApp<input value="${es(P.nt)}" oninput="P.nt=this.value"></label></div>
 <div class="g" style="margin-top:8px"><label>Descuento<input type="number" value="${P.d}" oninput="P.d=+this.value;ps()"></label><label>Cuota inicial<input type="number" value="${P.i}" oninput="P.i=+this.value;ps()"></label>
-<label>Plazo (meses)<select onchange="P.n=+this.value;ps()">${opt([6,12,18,24,36],x=>x,x=>x+' meses',P.n)}</select></label><label>Interés mensual %<input type="number" step=".1" value="${P.r}" oninput="P.r=+this.value;ps()"></label></div></div>
+<label>Plazo (meses)<select onchange="P.n=+this.value;ps()">${opt([3,6,9,12,18,24,36],x=>x,x=>x+' meses',P.n)}</select></label><label>Interés mensual %<input type="number" step=".1" value="${P.r}" oninput="P.r=+this.value;ps()"></label></div></div>
 <div class="card" id="ps"></div>`;
-function ps(){let m=mo(P.m),el=q('#ps');if(!el)return;if(!m.id){el.innerHTML='<h3>Resumen de venta</h3>Selecciona una motocicleta.';return}
-let neto=m.pr-P.d,ini=P.t=='c'?neto:P.i,s=neto-ini,cu=P.t=='f'&&s>0?pmt(s,P.r/100,P.n):0;
-el.innerHTML=`<h3>Resumen de venta</h3>${tbl(['Concepto','Valor'],[['Precio',fm(m.pr)],['Descuento',fm(P.d)],['Cuota inicial / pago',fm(ini)],['Saldo financiado',fm(Math.max(0,s))],['Plazo',P.t=='f'?P.n+' meses':'—'],['Cuota mensual',fm(cu)],['Total a pagar',fm(ini+cu*P.n)]])}
-<p><button class="btn" onclick="vender()">Confirmar venta</button></p><small style="color:var(--m)">Al confirmar se crean el crédito, el calendario de cuotas y la cuenta por cobrar.</small>`}
-setTimeout(()=>{},0);
-function vender(){let m=mo(P.m);if(!m.id)return alert0('Selecciona una moto');let cl=P.c;
-if(!cl){if(!P.nn)return alert0('Falta el nombre del cliente');cl='c'+(++uid);db.cli.push({id:cl,n:P.nn,ced:P.nc,tel:P.nt,ciu:''})}
-let neto=m.pr-P.d,ini=P.t=='c'?neto:P.i;if(P.t=='f'&&(neto-ini<=0))return alert0('La inicial debe ser menor al precio');
-sell(m.id,cl,P.t,P.d,ini,P.n,P.r,P.v,H,0);let p=db.p.find(x=>x.mo==nm(m));if(p)p.e=5;save();
-let v=db.v[db.v.length-1];M(`<h3>Venta registrada ✔</h3><p>${nm(m)} · motor ${m.mt} · chasis ${m.ch}</p><p>Cliente: <b>${cli(cl).n}</b></p><p class="big">${fm(neto)}</p>${v.c?`<p>Crédito ${v.c} creado con ${P.n} cuotas de ${fm(cr(v.c).cuotas[0].v)}.</p>`:'<p>Venta de contado.</p>'}<button class="btn" onclick="X();P.m='';P.c='';location.hash='cred';go()">Continuar</button> <button class="btn s" onclick="emitir('${v.id}')">Emitir factura DIAN</button>`);}
+function addCart(){let v=q('#pp').value;if(!v)return;let [k,id]=v.split(':'),c=Math.max(1,Math.round(+q('#pq').value||1));
+if(k=='u')P.cart.push(itU(mo(id)));else{let r=rp(id),ex=P.cart.find(i=>i.k=='q'&&i.id==id),t=(ex?ex.c:0)+c;if(t>(+r.st||0))return alert0('Solo hay '+r.st+' en stock');if(ex)ex.c=t;else P.cart.push(itQ(r,c))}go()}
+function rmCart(n){P.cart.splice(n,1);go()}
+function ps(){let el=q('#ps'),ct=q('#cart');if(!el)return;
+ct.innerHTML=P.cart.length?tbl(['Producto','Categoría','Cant.','Precio','Total',''],P.cart.map((i,n)=>[es(i.d)+(i.s?'<br><small>'+es(i.s)+'</small>':''),ca(i.cat).ic+' '+es(ca(i.cat).n),i.c,fm(i.p),fm(i.c*i.p),`<button class="btn x sm" onclick="rmCart(${n})">Quitar</button>`])):'<p style="color:var(--m)">Agrega productos a la venta. Puedes mezclar categorías, por ejemplo una moto con un casco o dos llantas con una batería.</p>';
+if(!P.cart.length){el.innerHTML='<h3>Resumen de venta</h3>El carrito está vacío.';return}
+let tot=P.cart.reduce((a,i)=>a+i.c*i.p,0),neto=tot-P.d,ini=P.t=='c'?neto:P.i,s=neto-ini,cu=P.t=='f'&&s>0?pmt(s,P.r/100,P.n):0;
+el.innerHTML=`<h3>Resumen de venta</h3>${tbl(['Concepto','Valor'],[['Subtotal',fm(tot)],['Descuento',fm(P.d)],[P.t=='c'?'Pago':'Cuota inicial',fm(ini)],['Saldo financiado',fm(Math.max(0,s))],['Plazo',P.t=='f'?P.n+' meses':'—'],['Cuota mensual',fm(cu)],['Total a pagar',fm(ini+cu*(P.t=='f'?P.n:0))]])}
+<p><button class="btn" onclick="vender()">Confirmar venta</button></p><small style="color:var(--m)">${P.t=='f'?'Al confirmar se crean el crédito, el calendario de cuotas y la cuenta por cobrar.':'Venta de contado.'}${P.me=='tr'?' El pago se confirma solo cuando llegue el aviso del banco.':''}</small>`}
+function vender(){if(!P.cart.length)return alert0('Agrega al menos un producto');let cl=P.c;
+if(!cl&&!P.nn)return alert0('Falta el nombre del cliente');
+let tot=P.cart.reduce((a,i)=>a+i.c*i.p,0),neto=tot-P.d,ini=P.t=='c'?neto:P.i;if(neto<=0)return alert0('Revisa el descuento');if(P.t=='f'&&(neto-ini<=0))return alert0('La inicial debe ser menor al total');
+let nomb=cl?cli(cl).n:P.nn;
+let fin=p=>{if(!cl){cl='c'+(++uid);db.cli.push({id:cl,n:P.nn,ced:P.nc,tel:P.nt,ciu:''})}
+let v=venta(P.cart.map(i=>({...i})),cl,P.t,P.d,ini,P.n,P.r,P.v||ME.nombre||'',H,0,p?{pb:p.id,me:p.banco+' ✔'}:{me:ini>0?'Efectivo':''});
+P.cart.forEach(i=>{let pr=db.p.find(x=>x.e<5&&x.mo&&String(i.d).startsWith(x.mo));if(pr)pr.e=5});save();
+M(`<h3>Venta registrada ✔</h3><p>${es(vDesc(v))}</p><p>Cliente: <b>${es(cli(cl).n)}</b></p><p class="big">${fm(neto)}</p>${p?`<p><span class="t">Pago verificado · ${es(p.banco)} ${fm(p.monto)}</span></p>`:''}${v.c?`<p>Crédito ${v.c} creado con ${P.n} cuotas de ${fm(cr(v.c).cuotas[0].v)}.</p>`:'<p>Venta de contado.</p>'}<button class="btn" onclick="X();location.hash='${v.c?'cred':'pos'}';go()">Continuar</button> <button class="btn s" onclick="emitir('${v.id}')">Emitir factura DIAN</button>`);
+P.cart=[];P.c='';P.d=0;P.i=0;P.nn=P.nc=P.nt=''};
+if(P.me=='tr'&&ini>0)esperar(ini,(P.t=='c'?'Venta de contado':'Cuota inicial')+' · '+nomb,fin);else fin(null)}
 const alert0=t=>M(`<p>${t}</p><button class="btn" onclick="X()">Ok</button>`);
 // ---- Inventario
-V.inv=()=>`<div class="card"><h3>Inventario por unidad</h3>${tbl(['Moto','CC','Color','Motor','Chasis','Costo','Precio','Margen','Días','Sede','Estado'],db.m.map(m=>[nm(m),m.cc,m.col,m.mt,m.ch,fm(m.co),fm(m.pr),Math.round((m.pr-m.co)/m.pr*100)+'%',dif(H,m.ing),m.se,`<select onchange="mo('${m.id}').e=this.value;save();go()">${opt(['Disponible','Reservada','En proceso de venta','Vendida','En tránsito','En mantenimiento','Devuelta'],x=>x,x=>x,m.e)}</select>`]))}</div>
-<div class="card"><h3>Ingresar motocicleta</h3><div class="g"><label>Marca<input id="a1"></label><label>Modelo<input id="a2"></label><label>Cilindraje<input id="a3" type="number"></label><label>Color<input id="a4"></label><label>N.º motor<input id="a5"></label><label>N.º chasis<input id="a6"></label><label>Costo<input id="a7" type="number"></label><label>Precio venta<input id="a8" type="number"></label></div><p><button class="btn" onclick="addM()">Agregar al inventario</button></p></div>`;
-function addM(){let g=i=>q('#a'+i).value;if(!g(1)||!g(8))return alert0('Marca y precio son obligatorios');db.m.push({id:'m'+(++uid),ma:g(1),mo:g(2),cc:+g(3),col:g(4),mt:g(5),ch:g(6),co:+g(7),pr:+g(8),se:'Bello',ing:H,e:'Disponible'});save();go()}
+let FI='';
+V.inv=()=>{let uc=cats().filter(c=>c.modo=='u'),c0=ca(FI||(uc[0]||{}).id||'motos'),L=db.m.filter(m=>!FI||catM(m)==FI);
+return`<div class="card"><h3>Buscar garantía o venta por serial, IMEI o cliente</h3><div class="row"><label>Serial, IMEI, chasis, motor, nombre o cédula<input id="gq" onkeydown="if(event.key=='Enter')gar()"></label><button class="btn s" onclick="gar()">Buscar</button></div><div id="gr"></div></div>
+<div class="card"><h3>Inventario por unidad</h3><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px"><button class="btn sm ${FI?'s':''}" onclick="FI='';go()">Todas</button>${uc.map(c=>`<button class="btn sm ${FI==c.id?'':'s'}" onclick="FI='${c.id}';go()">${c.ic} ${es(c.n)} (${db.m.filter(m=>catM(m)==c.id&&m.e=='Disponible').length})</button>`).join('')}</div>
+${L.length?tbl(['Producto','Categoría','Detalle','Serial','Color','Costo','Precio','Margen','Días','Sede','Estado'],L.map(m=>[es(nm(m)),ca(catM(m)).ic+' '+es(ca(catM(m)).n),es(detAll(m)),es(serial(m)),es(m.col),fm(m.co),fm(m.pr),m.pr?Math.round((m.pr-m.co)/m.pr*100)+'%':'—',dif(H,m.ing),es(m.se),`<select onchange="mo('${m.id}').e=this.value;save();go()">${opt(['Disponible','Reservada','En proceso de venta','Vendida','En tránsito','En mantenimiento','Devuelta'],x=>x,x=>x,m.e)}</select>`])):'No hay productos en esta categoría.'}
+<p><small style="color:var(--m)">Llantas, baterías, accesorios y repuestos se manejan por cantidad en la pestaña <a href="#rep">Productos</a>.</small></p></div>
+<div class="card"><h3>Ingresar producto por unidad</h3><div class="g"><label>Categoría<select id="ac" onchange="FI=this.value;go()">${opt(uc,x=>x.id,x=>x.ic+' '+es(x.n),c0.id)}</select></label><label>Marca<input id="a1"></label><label>Modelo<input id="a2"></label><label>Color<input id="a4"></label>${c0.campos.map(f=>`<label>${es(f.l)}${f.k==c0.ser?' (serial)':''}<input id="af_${f.k}" ${f.k=='cc'?'type="number"':''}></label>`).join('')}<label>Costo<input id="a7" type="number"></label><label>Precio venta<input id="a8" type="number"></label><label>Sede<input id="a9" value="Bello"></label></div><p><button class="btn" onclick="addM()">Agregar al inventario</button></p></div>`};
+function addM(){let g=i=>q('#a'+i).value.trim(),c=ca(q('#ac').value);if(!g(1)||!g(8))return alert0('Marca y precio son obligatorios');
+let sv=c.ser&&q('#af_'+c.ser)?q('#af_'+c.ser).value.trim():'',fl=(c.campos.find(f=>f.k==c.ser)||{l:'serial'}).l;
+if(c.ser&&!sv)return alert0('Falta el '+fl);if(sv&&db.m.find(m=>catM(m)==c.id&&String(m[c.ser])==sv))return alert0('Ya existe un producto con ese '+fl);
+let m={id:'m'+(++uid),cat:c.id,ma:g(1),mo:g(2),col:g(4),co:+g(7)||0,pr:+g(8),se:g(9)||'Principal',ing:H,e:'Disponible'};c.campos.forEach(f=>{let v=q('#af_'+f.k).value.trim();m[f.k]=f.k=='cc'?+v||0:v});db.m.push(m);save();go()}
+function gar(){let t=q('#gq').value.trim().toLowerCase();if(t.length<3)return;let R=[];
+db.v.forEach(v=>itemsDe(v).forEach(i=>{let m=i.k=='u'?mo(i.id):{},c=cli(v.cl),hay=[i.d,i.s,m.mt,m.ch,m.imei,serial(m),c.n,c.ced].filter(Boolean).join(' ').toLowerCase();
+if(hay.includes(t)){let g=+i.gar||0,fin=g?MS(v.f,g):'';R.push([v.f,es(c.n)+(c.ced?'<br><small>C.C. '+es(c.ced)+'</small>':''),es((i.c>1?i.c+' × ':'')+i.d),es(i.s||serial(m)||''),g?fin:'—',g?(fin>=H?'<span class="t">Vigente</span>':'<span class="t r">Vencida</span>'):'Sin garantía',v.t=='f'?'Crédito '+v.c:'Contado'])}}));
+q('#gr').innerHTML=R.length?tbl(['Venta','Cliente','Producto','Serial','Garantía hasta','Garantía','Pago'],R):'<p>No se encontraron ventas con ese dato.</p>'}
 // ---- CRM
-V.crm=()=>`<div class="card"><h3>Nuevo prospecto</h3><div class="row"><label>Nombre<input id="n1"></label><label>WhatsApp<input id="n2"></label><label>Moto de interés<select id="n3">${opt(db.m.filter(x=>x.e!='Vendida'),x=>nm(x),x=>nm(x))}</select></label><button class="btn" onclick="addP()">Agregar</button></div></div>
+V.crm=()=>`<div class="card"><h3>Nuevo prospecto</h3><div class="row"><label>Nombre<input id="n1"></label><label>WhatsApp<input id="n2"></label><label>Producto de interés<select id="n3">${opt([...new Set([...db.m.filter(x=>x.e!='Vendida').map(nm),...db.r.filter(r=>catR(r)&&catR(r)!='rep').map(r=>r.n)])],x=>es(x),x=>es(x))}</select></label><button class="btn" onclick="addP()">Agregar</button></div></div>
 <div class="kb">${ET.map((e,i)=>`<div class="col"><h4>${e} (${db.p.filter(x=>x.e==i).length})</h4>${db.p.filter(x=>x.e==i).map(p=>`<div class="pc"><b>${p.n}</b><br>${p.mo}<br><small>${p.vd} · ${p.tel}</small><div style="margin-top:6px;display:flex;gap:4px">${i>0?`<button class="btn s sm" onclick="mv('${p.id}',-1)">←</button>`:''}${i<5?`<button class="btn sm" onclick="mv('${p.id}',1)">→</button>`:''}<a class="btn s sm" style="text-decoration:none" target="_blank" href="https://wa.me/57${p.tel}">WA</a></div></div>`).join('')}</div>`).join('')}</div>
 <div class="card" style="margin-top:12px"><h3>Clientes</h3>${tbl(['Cliente','Cédula','Teléfono','Créditos activos','Saldo'],db.cli.map(c=>{let cs=db.c.filter(x=>x.cl==c.id&&pend(x)>1);return[c.n,c.ced,c.tel,cs.length,fm(cs.reduce((s,x)=>s+pend(x),0))]}))}</div>`;
 function addP(){if(!q('#n1').value)return;db.p.push({id:'p'+(++uid),n:q('#n1').value,tel:q('#n2').value,mo:q('#n3').value,e:0,vd:'Sofía',f:H});save();go()}
 function mv(id,d){let p=db.p.find(x=>x.id==id);p.e=Math.max(0,Math.min(5,p.e+d));save();go()}
 // ---- Créditos
 const ec=c=>pend(c)<1?'<span class="t">Pagado</span>':vcd(c)?'<span class="t r">En mora</span>':'<span class="t">Al día</span>';
-V.cred=()=>`<div class="card"><h3>Créditos</h3>${tbl(['Crédito','Cliente','Moto','Valor financiado','Cuotas','Saldo','Estado',''],db.c.map(c=>[c.id,cli(c.cl).n,nm(mo(c.m)),fm(c.sal),c.cuotas.filter(x=>x.p>=x.v-.5).length+'/'+c.n,fm(pend(c)),ec(c),`<button class="btn sm" onclick="vc('${c.id}')">Abrir</button>`]))}</div>`;
+V.cred=()=>`<div class="card"><h3>Créditos</h3>${tbl(['Crédito','Cliente','Producto','Valor financiado','Cuotas','Saldo','Estado',''],db.c.map(c=>[c.id,cli(c.cl).n,cDesc(c),fm(c.sal),c.cuotas.filter(x=>x.p>=x.v-.5).length+'/'+c.n,fm(pend(c)),ec(c),`<button class="btn sm" onclick="vc('${c.id}')">Abrir</button>`]))}</div>`;
 function vc(id){let c=cr(id),cl=cli(c.cl),ps=c.cuotas.find(x=>x.p<x.v-.5);
-M(`<h3>${c.id} · ${cl.n}</h3><p>${nm(mo(c.m))} · financiado ${fm(c.sal)} · inicial ${fm(c.ini)} · ${c.r}% mensual · ${ec(c)}</p>
+M(`<h3>${c.id} · ${cl.n}</h3><p>${cDesc(c)} · financiado ${fm(c.sal)} · inicial ${fm(c.ini)} · ${c.r}% mensual · ${ec(c)}</p>
 ${tbl(['#','Vence','Valor','Pagado','Estado','Mora'],c.cuotas.map(x=>[x.n,x.venc,fm(x.v),fm(x.p),tg(est(x)),mora(x)?fm(mora(x)):'—']))}
-${ps?`<h4>Registrar pago</h4><div class="row"><label>Monto<input id="pg" type="number" value="${Math.round(ps.v-ps.p)}"></label><button class="btn" onclick="pagar('${id}',+q('#pg').value,'cuota')">Pagar cuotas</button></div>
+${ps?`<h4>Registrar pago</h4><div class="row"><label>Monto<input id="pg" type="number" value="${Math.round(ps.v-ps.p)}"></label><button class="btn" onclick="pagar('${id}',+q('#pg').value,'cuota')">Pagar en efectivo</button>${ROL!='mecanico'?`<button class="btn s" onclick="cobT('${id}')">Cobrar por transferencia o QR</button>`:''}</div>
 <div class="row" style="margin-top:6px"><label>Abono a capital (reduce últimas cuotas)<input id="ab" type="number"></label><button class="btn s" onclick="pagar('${id}',+q('#ab').value,'abono')">Abonar</button></div>
 <h4>Registrar gestión de cobro</h4><div class="row"><label>Tipo<select id="gt"><option>Llamada</option><option>Visita</option><option>WhatsApp</option></select></label><label>Promesa de pago<input id="gp" type="date"></label></div><label style="margin-top:6px">Nota<input id="gn"></label><p><button class="btn s" onclick="gest('${id}')">Guardar gestión</button></p>`
-:`<p class="big">Crédito liquidado</p><p><b>PAZ Y SALVO</b><br>Se certifica que ${cl.n} (C.C. ${cl.ced}) no tiene obligaciones pendientes por el crédito ${c.id} de la ${nm(mo(c.m))}. Expedido el ${H}.</p>`}
+:`<p class="big">Crédito liquidado</p><p><b>PAZ Y SALVO</b><br>Se certifica que ${cl.n} (C.C. ${cl.ced}) no tiene obligaciones pendientes por el crédito ${c.id} de la ${cDesc(c)}. Expedido el ${H}.</p>`}
 ${db.ges.filter(g=>g.c==id).length?'<h4>Historial de gestiones</h4>'+tbl(['Fecha','Tipo','Nota','Promesa'],db.ges.filter(g=>g.c==id).map(g=>[g.f,g.t,g.nota,g.prom?g.prom+(g.prom<H&&ps?' <span class="t r">incumplida</span>':''):'—'])):''}
 <p><button class="btn x" onclick="X()">Cerrar</button></p>`)}
-function pagar(id,mn,k){if(!(mn>0))return;let c=cr(id),m=mn,L=k=='abono'?c.cuotas.slice().reverse():c.cuotas;for(let x of L){if(m<=0)break;let t=Math.min(m,x.v-x.p);if(t>0){x.p+=t;m-=t}}
-db.pag.push({c:id,f:H,mn:mn-m,k});save();go();vc(id)}
+function pagar(id,mn,k,pb){if(!(mn>0))return;let c=cr(id),m=mn,L=k=='abono'?c.cuotas.slice().reverse():c.cuotas;for(let x of L){if(m<=0)break;let t=Math.min(m,x.v-x.p);if(t>0){x.p+=t;m-=t}}
+db.pag.push({c:id,f:H,mn:mn-m,k,me:pb?pb.banco+' ✔':'Efectivo',...(pb?{pb:pb.id}:{})});save();go();vc(id)}
+function cobT(id){let m=+q('#pg').value;if(!(m>0))return;esperar(m,'Crédito '+id+' · '+cli(cr(id).cl).n,p=>pagar(id,+p.monto,'cuota',p))}
 function gest(id){db.ges.push({c:id,f:H,t:q('#gt').value,nota:q('#gn').value,prom:q('#gp').value});save();vc(id)}
 // ---- Cobranza
 const acc=d=>d<=-3?'Recordatorio de próxima cuota':d<0?'Segundo recordatorio':d==0?'Aviso de pago':d<5?'Notificación de vencimiento':d<15?'Recordatorio de mora':d<30?'Alerta de cobranza':'Escalamiento a cartera';
 V.cob=()=>{let L=[];db.c.forEach(c=>{let x=c.cuotas.find(y=>y.p<y.v-.5);if(!x)return;let d=dif(H,x.venc);if(d>=-5)L.push({c,x,d})});L.sort((a,b)=>b.d-a.d);
-return`${avi()}<div class="card"><h3>Aging de cartera</h3>${bars(aging())}</div><div class="card"><h3>Agenda de cobros</h3>${L.length?tbl(['Cliente','Crédito','Cuota','Vence','Días','Valor','Acción automática',''],L.map(({c,x,d})=>{let cl=cli(c.cl),msg=`Hola ${cl.n.split(' ')[0]}, te recordamos que la cuota ${x.n} de tu ${nm(mo(c.m))} por ${fm(x.v-x.p)} ${d<0?'vence el '+x.venc:d==0?'vence hoy':'está vencida desde '+x.venc}. Gracias.`;
+return`${avi()}<div class="card"><h3>Aging de cartera</h3>${bars(aging())}</div><div class="card"><h3>Agenda de cobros</h3>${L.length?tbl(['Cliente','Crédito','Cuota','Vence','Días','Valor','Acción automática',''],L.map(({c,x,d})=>{let cl=cli(c.cl),msg=`Hola ${cl.n.split(' ')[0]}, te recordamos que la cuota ${x.n} de tu ${cDesc(c)} por ${fm(x.v-x.p)} ${d<0?'vence el '+x.venc:d==0?'vence hoy':'está vencida desde '+x.venc}. Gracias.`;
 return[cl.n,c.id,x.n,x.venc,d>0?'<span class="t r">+'+d+'</span>':d,fm(x.v-x.p),acc(d),`<a class="btn sm" style="text-decoration:none" target="_blank" href="https://wa.me/57${cl.tel}?text=${encodeURIComponent(msg)}">WhatsApp</a> <button class="btn sm" onclick="envWA('${c.id}',${x.n})">Auto</button> <button class="btn s sm" onclick="vc('${c.id}')">Gestión</button>`]})):'Nada por cobrar en los próximos días.'}</div>
 <div class="card"><h3>Promesas de pago incumplidas</h3>${tbl(['Crédito','Cliente','Promesa','Nota'],db.ges.filter(g=>g.prom&&g.prom<H&&cr(g.c)&&pend(cr(g.c))>1&&vcd(cr(g.c))>0).map(g=>[g.c,cli(cr(g.c).cl).n,g.prom,g.nota]))}</div>`};
 // ---- Finanzas
@@ -150,19 +205,25 @@ intr=db.c.reduce((s,c)=>s+c.cuotas.reduce((a,x)=>a+x.p,0),0)-db.c.reduce((s,c)=>
 hoy=db.pag.filter(x=>x.f==H).reduce((s,x)=>s+x.mn,0)+db.v.filter(x=>x.f==H).reduce((s,x)=>s+x.ini,0)+abT(H),
 com={};db.v.forEach(x=>com[x.vd]=(com[x.vd]||0)+(x.pr-x.d)*COM);
 return`<div class="g"><div class="k"><small>Ingresos por iniciales y contado</small><b>${fm(ing)}</b></div><div class="k"><small>Recaudo de cuotas</small><b>${fm(rec)}</b></div><div class="k"><small>Cuentas por cobrar</small><b>${fm(cart)}</b></div><div class="k"><small>Cierre de caja de hoy</small><b>${fm(hoy)}</b></div><div class="k"><small>Ingresos taller del mes</small><b>${fm(abT(H.slice(0,7)))}</b></div><div class="k"><small>Utilidad taller del mes</small><b>${fm(utT(H.slice(0,7)))}</b></div><div class="k"><small>Por cobrar taller</small><b>${fm(db.o.filter(o=>o.est!='cancelada').reduce((a,o)=>a+co(o).saldo,0))}</b></div></div>
-<div class="g" style="margin-top:12px"><div class="card"><h3>Comisiones por vendedor (${COM*100}%)</h3>${bars(com)}</div><div class="card"><h3>Rentabilidad por moto vendida</h3>${tbl(['Moto','Margen'],db.v.map(x=>[nm(mo(x.m)),fm(x.pr-x.d-mo(x.m).co)]))}</div></div>
-${fe()}<div class="card"><h3>Movimientos de recaudo</h3>${tbl(['Fecha','Crédito','Cliente','Tipo','Monto'],db.pag.slice().reverse().map(p=>[p.f,p.c,cli(cr(p.c).cl).n,p.k,fm(p.mn)]))||''}</div>`};
+<div class="g" style="margin-top:12px"><div class="card"><h3>Comisiones por vendedor (${COM*100}%)</h3>${bars(com)}</div><div class="card"><h3>Rentabilidad por venta</h3>${tbl(['Fecha','Productos','Margen'],db.v.slice().reverse().slice(0,40).map(x=>[x.f,es(vDesc(x)),fm(x.pr-x.d-vCosto(x))]))}</div></div>
+${fe()}<div class="card"><h3>Movimientos de recaudo</h3>${tbl(['Fecha','Crédito','Cliente','Tipo','Forma de pago','Monto'],db.pag.slice().reverse().map(p=>[p.f,p.c,es(cli((cr(p.c)||{}).cl).n),p.k,es(p.me||'Efectivo'),fm(p.mn)]))||''}</div>`};
 // ---- Tienda
-let F={ma:'',mx:0};
-V.tienda=()=>`<div class="card" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:200px"><h3 style="margin:0">Taller y servicio técnico</h3><small style="color:var(--m)">Revisiones de garantía, mantenimiento y reparación</small></div><button class="btn" onclick="agendarWeb()">Agendar cita de taller</button></div><div class="card"><h3>Catálogo de motocicletas</h3><div class="row"><label>Marca<select onchange="F.ma=this.value;go()">${opt([...new Set(db.m.map(x=>x.ma))],x=>x,x=>x,F.ma,'Todas')}</select></label><label>Precio máximo<select onchange="F.mx=+this.value;go()">${opt([[0,'Sin límite'],[8e6,'Hasta $8.000.000'],[12e6,'Hasta $12.000.000'],[2e7,'Hasta $20.000.000']],x=>x[0],x=>x[1],F.mx)}</select></label></div></div>
-<div class="mt">${db.m.filter(x=>x.e=='Disponible'&&(!F.ma||x.ma==F.ma)&&(!F.mx||x.pr<=F.mx)).map(m=>`<div class="mc"><div class="ph">🏍️</div><b>${nm(m)}</b><br><small>${m.cc} cc · ${m.col}</small><div class="big" style="font-size:20px">${fm(m.pr)}</div><div style="display:flex;gap:6px;margin-top:6px"><button class="btn s sm" onclick="sim('${m.id}')">Simular cuotas</button><button class="btn sm" onclick="sol('${m.id}')">Solicitar</button></div></div>`).join('')}</div>`;
-function sim(id){let m=mo(id);M(`<h3>Simulador · ${nm(m)}</h3><label>Cuota inicial: <b id="s1"></b><input id="i1" type="range" min="0" max="${m.pr*.6}" step="100000" value="${Math.round(m.pr*.25/1e5)*1e5}" oninput="sc()"></label>
-<label style="margin-top:8px">Plazo<select id="i2" onchange="sc()">${opt([6,12,18,24,36],x=>x,x=>x+' meses',12)}</select></label><label style="margin-top:8px">Interés mensual de ejemplo: <b id="s3"></b><input id="i3" type="range" min="0" max="4" step=".1" value="2" oninput="sc()"></label>
+let F={cat:'',ma:'',mx:0},TI={};
+const tn=x=>((x.ma||'')+' '+(x.mo||'')).trim(),
+tItems=()=>(ROL=='pub'?db.m.map(x=>({...x})):[...db.m.filter(m=>m.e=='Disponible'&&ca(catM(m)).tienda).map(m=>({id:m.id,cat:catM(m),ma:m.ma,mo:m.mo,det:detM(m),col:m.col||'',pr:+m.pr})),...db.r.filter(r=>catR(r)&&ca(catR(r)).tienda&&(+r.st||0)>0).map(r=>({id:r.id,cat:catR(r),ma:r.n,mo:'',det:'',col:'',pr:+r.pr,q:1}))]).map(x=>({...x,catN:x.catN||ca(x.cat).n,ic:x.ic||ca(x.cat).ic}));
+V.tienda=()=>{let all=tItems();TI={};all.forEach(x=>TI[x.id]=x);let cs=[...new Map(all.map(x=>[x.cat,x.catN])).entries()],
+L=all.filter(x=>(!F.cat||x.cat==F.cat)&&(!F.ma||x.ma==F.ma)&&(!F.mx||x.pr<=F.mx)),mr=[...new Set(all.filter(x=>!x.q&&(!F.cat||x.cat==F.cat)).map(x=>x.ma))];
+return`<div class="card" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:200px"><h3 style="margin:0">Taller y servicio técnico</h3><small style="color:var(--m)">Revisiones de garantía, mantenimiento y reparación</small></div><button class="btn" onclick="agendarWeb()">Agendar cita de taller</button></div>
+<div class="card"><h3>Catálogo${CFG.negocio&&CFG.negocio.nombre?' · '+es(CFG.negocio.nombre):''}</h3><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px"><button class="btn sm ${F.cat?'s':''}" onclick="F.cat='';F.ma='';go()">Todo</button>${cs.map(([k,n])=>`<button class="btn sm ${F.cat==k?'':'s'}" onclick="F.cat='${k}';F.ma='';go()">${es(n)}</button>`).join('')}</div>
+<div class="row">${mr.length?`<label>Marca<select onchange="F.ma=this.value;go()">${opt(mr,x=>es(x),x=>es(x),F.ma,'Todas')}</select></label>`:''}<label>Precio máximo<select onchange="F.mx=+this.value;go()">${opt([[0,'Sin límite'],[5e5,'Hasta $500.000'],[2e6,'Hasta $2.000.000'],[6e6,'Hasta $6.000.000'],[12e6,'Hasta $12.000.000'],[2e7,'Hasta $20.000.000']],x=>x[0],x=>x[1],F.mx)}</select></label></div></div>
+<div class="mt">${L.map(x=>`<div class="mc"><div class="ph">${x.ic}</div><small style="color:var(--m)">${es(x.catN)}</small><br><b>${es(tn(x))}</b><br><small>${es([x.det,x.col].filter(Boolean).join(' · '))}</small><div class="big" style="font-size:20px">${fm(x.pr)}</div><div style="display:flex;gap:6px;margin-top:6px"><button class="btn s sm" onclick="sim('${x.id}')">Simular cuotas</button><button class="btn sm" onclick="sol('${x.id}')">Solicitar</button></div></div>`).join('')||'<p>No hay productos con esos filtros.</p>'}</div>`};
+function sim(id){let m=TI[id]||mo(id),st=m.pr<2e6?10000:100000;M(`<h3>Simulador · ${es(tn(m))}</h3><label>Cuota inicial: <b id="s1"></b><input id="i1" type="range" min="0" max="${m.pr*.6}" step="${st}" value="${Math.round(m.pr*.25/st)*st}" oninput="sc()"></label>
+<label style="margin-top:8px">Plazo<select id="i2" onchange="sc()">${opt([3,6,9,12,18,24,36],x=>x,x=>x+' meses',m.pr<2e6?6:12)}</select></label><label style="margin-top:8px">Interés mensual de ejemplo: <b id="s3"></b><input id="i3" type="range" min="0" max="4" step=".1" value="2" oninput="sc()"></label>
 <div class="card" style="margin-top:12px;background:var(--bg)"><small>CUOTA MENSUAL ESTIMADA</small><div class="big" id="o1"></div><div>Valor financiado: <b id="o2"></b></div><div>Total estimado: <b id="o3"></b></div></div>
 <small style="color:var(--m)">Simulación ilustrativa con cuotas niveladas. No constituye una oferta de crédito.</small><p><button class="btn" onclick="sol('${id}')">Solicitar financiación</button> <button class="btn x" onclick="X()">Cerrar</button></p>`);window.SM=m;sc()}
 function sc(){let m=window.SM,i=+q('#i1').value,n=+q('#i2').value,r=+q('#i3').value,s=m.pr-i,c=pmt(s,r/100,n);q('#s1').textContent=fm(i);q('#s3').textContent=r+'%';q('#o1').textContent=fm(c);q('#o2').textContent=fm(s);q('#o3').textContent=fm(i+c*n)}
-function sol(id){let m=mo(id);M(`<h3>Solicitar información · ${nm(m)}</h3><label>Nombre<input id="r1"></label><label style="margin-top:8px">WhatsApp<input id="r2"></label><p><button class="btn" onclick="envSol('${id}')">Enviar solicitud</button> <button class="btn x" onclick="X()">Cancelar</button></p>`)}
-function envSol(id){if(!q('#r1').value)return;let o={n:q('#r1').value,tel:q('#r2').value,mo:nm(mo(id)),f:H};if(ROL=='pub')fs.collection('solicitudes').add(o).catch(e=>console.log(e));else{db.p.push({id:'p'+(++uid),e:0,vd:'Web',...o});save()}M('<h3>¡Solicitud enviada!</h3><p>Un asesor te contactará pronto.</p><button class="btn" onclick="X()">Ok</button>')}
+function sol(id){let m=TI[id]||mo(id);M(`<h3>Solicitar información · ${es(tn(m))}</h3><label>Nombre<input id="r1"></label><label style="margin-top:8px">WhatsApp<input id="r2"></label><p><button class="btn" onclick="envSol('${id}')">Enviar solicitud</button> <button class="btn x" onclick="X()">Cancelar</button></p>`)}
+function envSol(id){if(!q('#r1').value)return;let o={n:q('#r1').value,tel:q('#r2').value,mo:tn(TI[id]||mo(id)),f:H};if(ROL=='pub')fs.collection('solicitudes').add(o).catch(e=>console.log(e));else{db.p.push({id:'p'+(++uid),e:0,vd:'Web',...o});save()}M('<h3>¡Solicitud enviada!</h3><p>Un asesor te contactará pronto.</p><button class="btn" onclick="X()">Ok</button>')}
 // ---- Portal
 let PC={ced:'',pin:'',d:null,e:''};
 V.portal=()=>`<div class="card"><h3>Portal del cliente</h3><div class="row"><label>Cédula<input id="pc" value="${PC.ced}"></label><label>Últimos 4 dígitos del celular<input id="pn" value="${PC.pin}" maxlength="4"></label><button class="btn" onclick="cons()">Consultar</button></div></div>${PC.e?`<div class="card">${PC.e}</div>`:''}${PC.d?pv(PC.d):''}`;
@@ -172,7 +233,9 @@ function avisar(c,m){fs.collection('avisos').add({ced:PC.ced,cl:PC.d.n,c,mn:m,f:
 // ---- Usuarios
 V.usr=()=>`<div class="card"><h3>Crear usuario</h3><div class="g"><label>Nombre<input id="u1"></label><label>Correo<input id="u2" type="email"></label><label>Contraseña (mín. 6)<input id="u3"></label><label>Rol<select id="u4"><option>vendedor</option><option>cobrador</option><option>mecanico</option><option>admin</option></select></label></div><p><button class="btn" onclick="crearU()">Crear</button> <small id="um"></small></p><small style="color:var(--m)">Admin: todo · Vendedor: ventas, inventario, CRM y taller · Cobrador: cobranza y créditos · Mecánico: taller, citas y repuestos</small></div><div class="card"><h3>Usuarios</h3>${tbl(['Nombre','Correo','Rol',''],USERS.map(u=>[u.nombre,u.email,`<select onchange="fs.doc('usuarios/${u.id}').update({rol:this.value})">${opt(['admin','vendedor','cobrador','mecanico'],x=>x,x=>x,u.rol)}</select>`,u.id==ME.id?'':`<button class="btn x sm" onclick="fs.doc('usuarios/${u.id}').delete()">Quitar acceso</button>`]))}</div>`;
 async function crearU(){let g=i=>q('#u'+i).value.trim();try{let a2=firebase.apps.find(a=>a.name=='aux')||firebase.initializeApp(FB,'aux');let c=await a2.auth().createUserWithEmailAndPassword(g(2),g(3));await fs.doc('usuarios/'+c.user.uid).set({nombre:g(1),email:g(2),rol:g(4)});await a2.auth().signOut();q('#um').textContent='Usuario creado ✔'}catch(e){q('#um').textContent=e.message}}
-const avi=()=>AV.length?'<div class="card"><h3>Avisos de pago de clientes</h3>'+tbl(['Cliente','Crédito','Monto','Fecha',''],AV.map(a=>[a.cl,a.c,fm(a.mn),a.f,`<button class="btn sm" onclick="fs.doc('avisos/${a.id}').delete()">Listo</button>`]))+'</div>':'';
+const avi=()=>AV.length?'<div class="card"><h3>Avisos de pago de clientes</h3><small style="color:var(--m)">El cliente dice que pagó. Revisa si llegó el aviso real del banco antes de aplicarlo.</small>'+tbl(['Cliente','Crédito','Monto','Fecha','Banco',''],AV.map(a=>{let p=PB.find(x=>x.estado=='libre'&&Math.round(x.monto)==Math.round(a.mn)&&Date.now()-(x.recibidoMs||0)<3*864e5);
+return[es(a.cl),es(a.c),fm(a.mn),a.f,p?`<span class="t">Coincide: ${es(p.banco)} ${fm(p.monto)}</span><br><small>${es(p.pagador)} · ${hora(p.recibidoMs)}</small>`:'<span class="t y">Sin aviso del banco</span>',(p&&cr(a.c)?`<button class="btn sm" onclick="apAviso('${a.id}','${p.id}')">Aplicar pago</button> `:'')+`<button class="btn s sm" onclick="fs.doc('avisos/${a.id}').delete()">Descartar</button>`]}))+'</div>':'';
+function apAviso(aid,pid){let a=AV.find(x=>x.id==aid),p=PB.find(x=>x.id==pid);if(!a||!p)return;ESP={monto:Math.round(p.monto),desc:'Crédito '+a.c+' · '+a.cl,cb:x=>{pagar(a.c,+x.monto,'cuota',x);fs.doc('avisos/'+aid).delete()}};usarPB(pid)}
 const vend=()=>{let a=USERS.filter(u=>u.rol!='cobrador'&&u.rol!='mecanico').map(u=>u.nombre||u.email);return a.length?a:['Vendedor']};
 // ---- Taller
 const EO={recibido:'Recibida',diagnostico:'En diagnóstico',espera:'Esperando repuesto',proceso:'En reparación',listo:'Lista para entregar',entregado:'Entregada',cancelada:'Cancelada'},
@@ -185,7 +248,7 @@ abT=p=>db.o.reduce((a,o)=>a+(o.ab||[]).filter(x=>(x.f||'').startsWith(p)).reduce
 utT=p=>db.o.filter(o=>o.est=='entregado'&&(o.fe||'').startsWith(p)).reduce((a,o)=>{let k=co(o);return a+k.total-k.costo},0),
 bajo=r=>r.t=='Repuesto'&&(+r.st||0)<=(+r.mn||0),
 mecs=()=>[...new Set([...USERS.filter(u=>u.rol=='mecanico').map(u=>u.nombre||u.email),...db.o.map(o=>o.mec).filter(Boolean),...(ROL=='mecanico'?[ME.nombre]:[])])],
-vendidaA=cl=>db.v.filter(v=>v.cl==cl).map(v=>mo(v.m)).filter(m=>m.id);
+vendidaA=cl=>db.v.filter(v=>v.cl==cl).flatMap(v=>itemsDe(v).filter(i=>i.k=='u'&&i.cat=='motos').map(i=>mo(i.id))).filter(m=>m.id);
 function seedTaller(){db.r=[['Aceite 20W-50 (1 L)','Repuesto',22000,32000,30,8],['Filtro de aceite','Repuesto',9000,16000,20,5],['Kit arrastre (cadena, piñón, corona)','Repuesto',120000,175000,6,2],['Pastillas de freno delanteras','Repuesto',18000,32000,10,4],['Bujía','Repuesto',8000,15000,3,5],['Llanta trasera 100/80-17','Repuesto',140000,195000,4,2],
 ['Mantenimiento preventivo','Servicio',0,60000,0,0],['Revisión de garantía','Servicio',0,0,0,0],['Sincronización','Servicio',0,45000,0,0],['Cambio de kit de arrastre (mano de obra)','Servicio',0,35000,0,0],['Diagnóstico eléctrico','Servicio',0,40000,0,0]].map((a,i)=>({id:'r'+(i+1),n:a[0],t:a[1],co:a[2],pr:a[3],st:a[4],mn:a[5]}));
 db.o=[{id:'o1',num:1,f:A(H,-1),cl:'c1',m:'m1',veh:{pl:'ABC12F'},km:1050,tipo:'Revisión de garantía',prob:'Primera revisión de garantía (1.000 km)',diag:'',mec:'Mecánico 1',est:'proceso',items:[{r:'r8',d:'Revisión de garantía',t:'Servicio',c:1,p:0,co:0},{r:'r1',d:'Aceite 20W-50 (1 L)',t:'Repuesto',c:1,p:32000,co:22000},{r:'r2',d:'Filtro de aceite',t:'Repuesto',c:1,p:16000,co:9000}],desc:0,ab:[]},
@@ -229,7 +292,7 @@ ${ed?`<div class="row" style="margin-top:8px"><label>Del inventario<select id="i
 <div class="row" style="margin-top:6px"><label>Descuento<input type="number" value="${+o.desc||0}" onchange="oSet('${id}','desc',+this.value)"></label></div>`:''}
 <div class="card" style="background:var(--bg);margin-top:10px">Subtotal ${fm(k.sub)} · Descuento ${fm(k.desc)}<div class="big">${fm(k.total)}</div>Abonado ${fm(k.ab)} · <b>Saldo ${fm(k.saldo)}</b></div>
 ${(o.ab||[]).length?tbl(['Fecha','Método','Monto'],o.ab.map(a=>[a.f,a.me,fm(a.mn)])):''}
-${o.est!='cancelada'&&k.saldo>0?`<div class="row"><label>Abono / pago<input id="am" type="number" value="${Math.round(k.saldo)}"></label><label>Método<select id="ame">${opt(MET,x=>x,x=>x)}</select></label><button class="btn s" onclick="oAb('${id}')">Registrar pago</button></div>`:''}
+${o.est!='cancelada'&&k.saldo>0?`<div class="row"><label>Abono / pago<input id="am" type="number" value="${Math.round(k.saldo)}"></label><label>Método<select id="ame">${opt(MET,x=>x,x=>x)}</select></label><button class="btn s" onclick="oAb('${id}')">Registrar pago</button>${ROL!='mecanico'?`<button class="btn" onclick="abTr('${id}')">Cobrar por transferencia o QR</button>`:''}</div>`:''}
 <p style="display:flex;gap:6px;flex-wrap:wrap">${o.est=='listo'?`<button class="btn" onclick="oEnt('${id}')">Entregar moto</button>`:''}${c.tel?`<a class="btn s" style="text-decoration:none" target="_blank" href="https://wa.me/57${es(String(c.tel).replace(/\D/g,''))}?text=${encodeURIComponent(msg)}">Avisar por WhatsApp</a>`:''}<button class="btn s" onclick="oPrint('${id}')">Imprimir</button><button class="btn x" onclick="X()">Cerrar</button></p>
 ${hist.length?'<h4>Historial de esta moto</h4>'+tbl(['#','Fecha','Tipo','Km','Estado','Total'],hist.map(x=>['#'+x.num,x.f,es(x.tipo),x.km||'—',tgO(x.est),fm(co(x).total)])):''}`)}
 function oSet(id,k,v){ord(id)[k]=v;save();go();vo(id)}
@@ -238,6 +301,8 @@ function oAdd(id){let o=ord(id),r=rp(q('#ir').value),d=q('#id0').value.trim(),c=
 if(r&&r.t=='Repuesto'&&(+r.st||0)<c&&!confirm('Solo hay '+r.st+' en stock. ¿Agregar igual?'))return;
 (o.items=o.items||[]).push({r:r?r.id:'',d,t:q('#it').value,c,p,co:r?+r.co||0:0});if(o.est=='recibido')o.est='diagnostico';save();go();vo(id)}
 function oDel(id,n){ord(id).items.splice(n,1);save();go();vo(id)}
+function abTr(id){let m=+q('#am').value;if(!(m>0))return;let o=ord(id);esperar(m,'Orden de taller #'+o.num+' · '+cli(o.cl).n,p=>abVer(id,p))}
+function abVer(id,p){let o=ord(id);(o.ab=o.ab||[]).push({f:H,mn:+p.monto,me:p.banco+' ✔',pb:p.id});save();go();vo(id)}
 function oAb(id){let mn=+q('#am').value;if(!(mn>0))return;(ord(id).ab=ord(id).ab||[]).push({f:H,mn,me:q('#ame').value});save();go();vo(id)}
 function oEnt(id){let o=ord(id),k=co(o);if(k.saldo>0&&!confirm('Queda un saldo de '+fm(k.saldo)+'. ¿Entregar igual y dejarlo por cobrar?'))return;
 if(!o.stk){(o.items||[]).forEach(i=>{let r=rp(i.r);if(r&&r.t=='Repuesto')r.st=(+r.st||0)-(+i.c||0)});o.stk=1}o.est='entregado';o.fe=H;save();go();vo(id)}
@@ -264,27 +329,104 @@ function agendarWeb(){M(`<h3>Agendar cita de taller</h3><div class="g"><label>No
 function envCit(){let g=i=>q('#'+i).value.trim();if(!g('w1')||!g('w2'))return alert0('Escribe tu nombre y WhatsApp');let o={n:g('w1'),tel:g('w2'),moto:g('w3'),sv:g('w4'),f:g('w5'),h:g('w6')};
 let fin=()=>M('<h3>¡Solicitud enviada!</h3><p>Te confirmaremos la cita por WhatsApp.</p><button class="btn" onclick="X()">Ok</button>');
 if(ROL=='pub')fs.collection('citas_web').add(o).then(fin).catch(()=>alert0('No se pudo enviar. Intenta de nuevo.'));else{db.ct.push({id:'T'+(++uid),...o,est:'pendiente'});save();fin()}}
-// ---- Repuestos y servicios
-V.rep=()=>{let bj=db.r.filter(bajo),val=db.r.filter(r=>r.t=='Repuesto').reduce((a,r)=>a+(+r.st||0)*(+r.co||0),0);
-return`${bj.length?`<div class="card" style="border-color:var(--r)"><h3 style="color:var(--r)">Stock bajo (${bj.length})</h3>${bj.map(r=>es(r.n)+' · quedan '+r.st).join('<br>')}</div>`:''}
-${db.r.length?'':`<div class="card"><h3>Inventario de taller vacío</h3><p>Carga una lista de repuestos y servicios comunes y luego ajusta precios.</p><button class="btn" onclick="cargaRep()">Cargar repuestos y servicios de ejemplo</button></div>`}<div class="card"><h3>Repuestos y servicios</h3><small style="color:var(--m)">Valor del inventario de repuestos: <b>${fm(val)}</b></small>${tbl(['Nombre','Tipo','Costo','Precio','Margen','Stock','Mínimo',''],db.r.map(r=>[es(r.n),r.t,fm(r.co),fm(r.pr),r.pr?Math.round((r.pr-r.co)/r.pr*100)+'%':'—',r.t=='Repuesto'?(bajo(r)?'<span class="t r">'+r.st+'</span>':r.st):'—',r.t=='Repuesto'?r.mn:'—',`<button class="btn sm" onclick="eRep('${r.id}')">Editar</button>`+(r.t=='Repuesto'?` <button class="btn s sm" onclick="cRep('${r.id}')">Entrada</button>`:'')]))}</div>
-<div class="card"><h3>Agregar</h3><div class="g"><label>Nombre<input id="r1"></label><label>Tipo<select id="r2"><option>Repuesto</option><option>Servicio</option></select></label><label>Costo<input id="r3" type="number"></label><label>Precio<input id="r4" type="number"></label><label>Stock<input id="r5" type="number" value="0"></label><label>Stock mínimo<input id="r6" type="number" value="2"></label></div><p><button class="btn" onclick="aRep()">Agregar</button></p></div>`};
+// ---- Productos por cantidad y servicios
+let FR='';
+V.rep=()=>{let qc=cats().filter(c=>c.modo=='c'),L=db.r.filter(r=>!FR||(FR=='srv'?r.t=='Servicio':catR(r)==FR)),bj=db.r.filter(bajo),val=db.r.filter(r=>catR(r)).reduce((a,r)=>a+Math.max(0,+r.st||0)*(+r.co||0),0);
+return`${db.r.length?'':`<div class="card"><h3>Inventario vacío</h3><p>Carga una lista de repuestos, llantas, baterías y servicios comunes y luego ajusta precios.</p><button class="btn" onclick="cargaRep()">Cargar productos y servicios de ejemplo</button></div>`}
+${bj.length?`<div class="card" style="border-color:var(--r)"><h3 style="color:var(--r)">Stock bajo (${bj.length})</h3>${bj.map(r=>es(r.n)+' · quedan '+r.st).join('<br>')}</div>`:''}
+<div class="card"><h3>Productos por cantidad y servicios</h3><small style="color:var(--m)">Valor del inventario: <b>${fm(val)}</b></small>
+<div style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0"><button class="btn sm ${FR?'s':''}" onclick="FR='';go()">Todo</button>${qc.map(c=>`<button class="btn sm ${FR==c.id?'':'s'}" onclick="FR='${c.id}';go()">${c.ic} ${es(c.n)}</button>`).join('')}<button class="btn sm ${FR=='srv'?'':'s'}" onclick="FR='srv';go()">🛠️ Servicios</button></div>
+${L.length?tbl(['Nombre','Categoría','Costo','Precio','Margen','Stock','Mínimo',''],L.map(r=>[es(r.n),r.t=='Servicio'?'Servicio':ca(catR(r)).ic+' '+es(ca(catR(r)).n),fm(r.co),fm(r.pr),r.pr?Math.round((r.pr-r.co)/r.pr*100)+'%':'—',r.t=='Repuesto'?(bajo(r)?'<span class="t r">'+r.st+'</span>':r.st):'—',r.t=='Repuesto'?r.mn:'—',`<button class="btn sm" onclick="eRep('${r.id}')">Editar</button>`+(r.t=='Repuesto'?` <button class="btn s sm" onclick="cRep('${r.id}')">Entrada</button>`:'')])):'No hay productos en esta categoría.'}</div>
+<div class="card"><h3>Agregar</h3><div class="g"><label>Nombre<input id="r1"></label><label>Tipo<select id="r2" onchange="q('#r7w').style.display=this.value=='Servicio'?'none':''"><option value="Repuesto">Producto con stock</option><option>Servicio</option></select></label><label id="r7w">Categoría<select id="r7">${opt(qc,x=>x.id,x=>x.ic+' '+es(x.n),FR&&FR!='srv'?FR:'rep')}</select></label><label>Costo<input id="r3" type="number"></label><label>Precio<input id="r4" type="number"></label><label>Stock<input id="r5" type="number" value="0"></label><label>Stock mínimo<input id="r6" type="number" value="2"></label></div><p><button class="btn" onclick="aRep()">Agregar</button></p></div>`};
 function cargaRep(){let o=db.o,c=db.ct;seedTaller();db.o=o;db.ct=c;save();go()}
-function aRep(){let g=i=>q('#r'+i).value.trim();if(!g(1))return;db.r.push({id:'R'+(++uid),n:g(1),t:g(2),co:+g(3)||0,pr:+g(4)||0,st:+g(5)||0,mn:+g(6)||0});save();go()}
+function aRep(){let g=i=>q('#r'+i).value.trim();if(!g(1))return;db.r.push({id:'R'+(++uid),n:g(1),t:g(2),cat:g(2)=='Servicio'?'':q('#r7').value,co:+g(3)||0,pr:+g(4)||0,st:+g(5)||0,mn:+g(6)||0});save();go()}
 function eRep(id){let r=rp(id);M(`<h3>Editar · ${es(r.n)}</h3><div class="g"><label>Nombre<input id="e1" value="${es(r.n)}"></label><label>Costo<input id="e2" type="number" value="${r.co}"></label><label>Precio<input id="e3" type="number" value="${r.pr}"></label>${r.t=='Repuesto'?`<label>Stock<input id="e4" type="number" value="${r.st}"></label><label>Mínimo<input id="e5" type="number" value="${r.mn}"></label>`:''}</div>
 <p><button class="btn" onclick="sRep('${id}')">Guardar</button> <button class="btn x" onclick="X()">Cancelar</button></p>`)}
 function sRep(id){let r=rp(id),g=i=>q('#e'+i);r.n=g(1).value.trim()||r.n;r.co=+g(2).value||0;r.pr=+g(3).value||0;if(g(4)){r.st=+g(4).value||0;r.mn=+g(5).value||0}save();X();go()}
 function cRep(id){let r=rp(id);M(`<h3>Entrada de mercancía · ${es(r.n)}</h3><div class="g"><label>Cantidad recibida<input id="k1" type="number" value="1"></label><label>Costo unitario<input id="k2" type="number" value="${r.co}"></label></div><p><button class="btn" onclick="let r=rp('${id}'),c=+q('#k1').value||0;if(c>0){r.co=+q('#k2').value||r.co;r.st=(+r.st||0)+c;save();X();go()}">Registrar entrada</button> <button class="btn x" onclick="X()">Cancelar</button></p>`)}
 
+// ---- Verificación de pagos con el banco (como Conty Pagos)
+let PB=[],ALP=[],CFG={correo:{},pagos:{},negocio:{}},ESP=null,FPB='hoy',pbIni=0;
+const BAN_FILTRO='nequi.com.co OR notificacionesbancolombia.com OR bancolombia.com.co OR daviplata.com OR davivienda.com',
+hora=ms=>ms?new Date(ms).toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit'}):'',
+diaCO=ms=>new Date((ms||0)-5*36e5).toISOString().slice(0,10),
+hace=ms=>{let s=Math.round((Date.now()-ms)/1000);return s<60?'hace un momento':s<3600?'hace '+Math.round(s/60)+' min':s<86400?'hace '+Math.round(s/3600)+' h':'hace '+Math.round(s/86400)+' días'},
+tgPB=p=>p.estado=='aplicado'?'<span class="t b">Aplicado</span>':p.estado=='revisar'?'<span class="t y">Por revisar</span>':'<span class="t">Sin aplicar</span>';
+function hablar(t){try{let u=new SpeechSynthesisUtterance(t);u.lang='es-CO';speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function toast(h){let t=q('#toast');if(!t)return;t.innerHTML=h;t.style.display='block';clearTimeout(t._t);t._t=setTimeout(()=>t.style.display='none',9000)}
+function onPB(sn){let antes=new Set(PB.map(p=>p.id));PB=sn.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.recibidoMs||0)-(a.recibidoMs||0));
+let nuevos=pbIni?PB.filter(p=>!antes.has(p.id)&&p.estado=='libre'):[];pbIni=1;
+if(ESP){let m=nuevos.find(p=>Math.round(p.monto)==ESP.monto);if(m){usarPB(m.id,1);return}rESP()}
+else{if(nuevos.length)toast(nuevos.map(p=>`💰 ${es(p.banco)} ${fm(p.monto)}${p.pagador?' · '+es(p.pagador):''} · sin aplicar`).join('<br>'));if(ready&&(cur=='pag'||cur=='cob'))go()}}
+function esperar(monto,desc,cb){ESP={monto:Math.round(monto),desc,cb};rESP()}
+function rESP(){if(!ESP)return;let e=ESP,rec=PB.filter(p=>p.estado=='libre'&&Date.now()-(p.recibidoMs||0)<3*36e5),igu=rec.filter(p=>Math.round(p.monto)==e.monto),otros=rec.filter(p=>Math.round(p.monto)!=e.monto);
+M(`<h3>Cobro por transferencia o QR</h3><p>${es(e.desc)}</p><div class="card" style="background:var(--yl);text-align:center"><small>ESPERANDO EL AVISO DEL BANCO POR</small><div class="big" style="color:var(--y)">${fm(e.monto)}</div><small>Pídele al cliente que pague por Nequi, Bancolombia o Daviplata${(CFG.negocio||{}).wa?' al '+es(CFG.negocio.wa):''}. Cuando llegue el aviso real del banco, el pago se confirma solo. Un pantallazo no sirve.</small></div>
+${!(CFG.correo||{}).ultimoCorreoMs?'<p><span class="t r">Aún no se ha conectado el correo del banco.</span> El administrador lo configura en Ajustes.</p>':''}
+${igu.length?'<h4>Ya llegaron pagos por ese valor (sin aplicar)</h4>'+tbl(['Hora','Banco','Pagador','Monto',''],igu.map(p=>[hora(p.recibidoMs),es(p.banco),es(p.pagador),fm(p.monto),`<button class="btn sm" onclick="usarPB('${p.id}')">Es este</button>`])):''}
+${otros.length?'<details><summary>Otros pagos sin aplicar de las últimas 3 horas</summary>'+tbl(['Hora','Banco','Pagador','Monto',''],otros.map(p=>[hora(p.recibidoMs),es(p.banco),es(p.pagador),fm(p.monto),`<button class="btn s sm" onclick="usarPB('${p.id}')">Usar este</button>`]))+'</details>':''}
+<p><button class="btn x" onclick="ESP=null;X()">Cancelar</button></p>`)}
+async function usarPB(id,auto){let e=ESP,p=PB.find(x=>x.id==id);if(!e||!p)return;
+if(!auto&&Math.round(p.monto)!=e.monto&&!confirm(`Este pago es por ${fm(p.monto)} y el cobro es por ${fm(e.monto)}. ¿Usarlo de todas formas?`))return;
+ESP=null;try{await fs.doc('pagos_banco/'+id).update({estado:'aplicado',aplicado:{desc:e.desc,por:ME.nombre||ME.email||'',ms:Date.now()}})}catch(x){ESP=e;rESP();return toast('Ese pago ya fue usado en otro cobro. Elige otro.')}
+p.estado='aplicado';hablar(`Pago confirmado. ${p.banco}, ${Math.round(p.monto)} pesos`);
+M(`<div class="card" style="background:var(--gl);color:var(--g);text-align:center;border-color:var(--g)"><div style="font-size:44px">✔</div><h3>Pago confirmado por el banco</h3><div class="big">${fm(p.monto)}</div><p>${es(p.banco)}${p.pagador?' · '+es(p.pagador):''}<br>${hora(p.recibidoMs)}</p></div>`);
+setTimeout(()=>e.cb(p),1100)}
+V.pag=()=>{let c=CFG.correo||{},hoy=diaCO(Date.now()),L=PB.filter(p=>FPB=='hoy'?diaCO(p.recibidoMs)==hoy:FPB=='todos'?1:p.estado==FPB),
+tot=PB.filter(p=>diaCO(p.recibidoMs)==hoy).reduce((a,p)=>a+(+p.monto||0),0);
+return`<div class="g"><div class="k"><small>Recibido hoy por bancos</small><b>${fm(tot)}</b></div><div class="k"><small>Pagos sin aplicar</small><b>${PB.filter(p=>p.estado=='libre').length}</b></div><div class="k"><small>Por revisar</small><b>${PB.filter(p=>p.estado=='revisar').length}</b></div><div class="k"><small>Último aviso del banco</small><b style="font-size:15px">${c.ultimoBancoMs?hace(c.ultimoBancoMs):'Nunca'}</b></div></div>
+${ALP.length?`<div class="card" style="border-color:var(--r);margin-top:12px"><h3 style="color:var(--r)">Alertas de posible estafa</h3>${tbl(['Fecha','Qué pasó','De','Asunto',''],ALP.map(a=>[new Date(a.creadoMs).toLocaleString('es-CO'),a.tipo=='correo_sin_firma'?'Correo que dice ser del banco pero no trae la firma del banco':'Reenviado desde otra cuenta de Gmail',es(a.from),es(a.asunto),ROL=='admin'?`<button class="btn sm" onclick="fs.doc('alertas_pago/${a.id}').delete()">Visto</button>`:'']))}</div>`:''}
+<div class="card" style="margin-top:12px"><h3>Pagos verificados con el banco</h3>
+<div style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0">${[['hoy','Hoy'],['libre','Sin aplicar'],['revisar','Por revisar'],['aplicado','Aplicados'],['todos','Últimos 7 días']].map(([k,t])=>`<button class="btn sm ${FPB==k?'':'s'}" onclick="FPB='${k}';go()">${t}</button>`).join('')}</div>
+${L.length?tbl(['Fecha','Hora','Banco','Pagador','Referencia','Monto','Estado','Aplicado a',''],L.map(p=>[diaCO(p.recibidoMs),hora(p.recibidoMs),es(p.banco),es(p.pagador),es(p.referencia),fm(p.monto),tgPB(p),p.aplicado?es(p.aplicado.desc)+'<br><small>'+es(p.aplicado.por)+'</small>':'—',`<button class="btn s sm" onclick="verPB('${p.id}')">Ver correo</button>`+(p.estado=='libre'&&p.monto>0?` <button class="btn sm" onclick="aplicarPB('${p.id}')">Aplicar</button>`:'')])):'<p>No hay pagos en este filtro.</p>'}
+<p><small style="color:var(--m)">Aquí solo aparecen pagos que llegaron con el aviso real del banco. Un pantallazo nunca aparece aquí.</small></p></div>`};
+function verPB(id){let p=PB.find(x=>x.id==id);M(`<h3>${es(p.banco)} · ${fm(p.monto)}</h3><p>${diaCO(p.recibidoMs)} ${hora(p.recibidoMs)} · ${tgPB(p)}<br>Pagador: ${es(p.pagador)||'—'} · Referencia: ${es(p.referencia)||'—'}</p><p><b>Asunto:</b> ${es(p.asunto)}</p><pre style="white-space:pre-wrap;background:var(--bg);padding:10px;border-radius:8px;max-height:260px;overflow:auto;font-size:12px">${es(p.texto)}</pre>
+${ROL=='admin'&&p.estado=='revisar'?`<div class="row"><label>Monto correcto<input id="pbm" type="number" value="${p.monto||''}"></label><button class="btn" onclick="fs.doc('pagos_banco/${id}').update({monto:+q('#pbm').value,estado:'libre'}).then(X)">Corregir y dejar sin aplicar</button></div>`:''}
+<p><button class="btn x" onclick="X()">Cerrar</button></p>`)}
+function aplicarPB(id){let p=PB.find(x=>x.id==id),cs=db.c.filter(c=>pend(c)>1),os=db.o.filter(o=>o.est!='cancelada'&&co(o).saldo>0);
+if(!cs.length&&!os.length)return alert0('No hay créditos ni órdenes de taller con saldo pendiente.');
+M(`<h3>Aplicar pago · ${es(p.banco)} ${fm(p.monto)}</h3><p>${es(p.pagador)||''} · ${hora(p.recibidoMs)}</p><label>Aplicar a<select id="ap">${cs.map(c=>{let x=c.cuotas.find(y=>y.p<y.v-.5)||{v:0,p:0};return`<option value="c:${c.id}">Crédito ${c.id} · ${es(cli(c.cl).n)} · cuota ${fm(x.v-x.p)}</option>`}).join('')}${os.map(o=>`<option value="o:${o.id}">Taller orden #${o.num} · ${es(cli(o.cl).n)} · saldo ${fm(co(o).saldo)}</option>`).join('')}</select></label>
+<p><button class="btn" onclick="apPB('${id}',q('#ap').value)">Aplicar</button> <button class="btn x" onclick="X()">Cancelar</button></p>`)}
+function apPB(id,v){if(!v)return;let p=PB.find(x=>x.id==id),[t,i]=v.split(':');
+ESP={monto:Math.round(p.monto),desc:t=='c'?'Crédito '+i+' · '+cli(cr(i).cl).n:'Orden de taller #'+ord(i).num+' · '+cli(ord(i).cl).n,cb:t=='c'?(x=>pagar(i,+x.monto,'cuota',x)):(x=>abVer(i,x))};usarPB(id,1)}
+// ---- Ajustes
+V.aj=()=>{let c=CFG.correo||{},pg=CFG.pagos||{},ng=CFG.negocio||{},rec=c.gmailMs&&Date.now()-c.gmailMs<7*864e5;
+return`<div class="card"><h3>Tu negocio</h3><div class="row"><label>Nombre que ven los clientes<input id="nbn" value="${es(ng.nombre||'')}" placeholder="Ej. Motos y Celulares El Paisa"></label><label>Número para pagos (Nequi / Daviplata)<input id="nbw" value="${es(ng.wa||'')}"></label><button class="btn" onclick="fs.doc('config/negocio').set({nombre:q('#nbn').value.trim(),wa:q('#nbw').value.trim()},{merge:true}).then(()=>alert0('Guardado ✔'))">Guardar</button></div></div>
+<div class="card"><h3>Verificación de pagos con el banco</h3>
+<p>La app confirma los pagos por Nequi, Bancolombia y Daviplata leyendo el aviso real que el banco manda a tu Gmail. Revisa la firma del banco, así que un pantallazo o un correo falso nunca confirman un pago.</p>
+<div class="row"><label>Dirección de reenvío (te la da Conty)<input id="cdir" value="${es(pg.direccion||'')}" placeholder="cconse-xxxxxx@contypos.app"></label><button class="btn s" onclick="fs.doc('config/pagos').set({direccion:q('#cdir').value.trim().toLowerCase()},{merge:true}).then(()=>alert0('Guardado ✔'))">Guardar</button></div>
+<div class="g" style="margin-top:10px"><div class="k"><small>Último correo recibido</small><b style="font-size:15px">${c.ultimoCorreoMs?hace(c.ultimoCorreoMs):'Nunca'}</b></div><div class="k"><small>Último aviso del banco</small><b style="font-size:15px">${c.ultimoBancoMs?hace(c.ultimoBancoMs):'Nunca'}</b></div><div class="k"><small>Gmail que reenvía</small><b style="font-size:15px">${es(c.gmailDe||'—')}</b></div></div>
+${rec&&c.gmailLink?`<div class="card" style="background:var(--gl);margin-top:10px;border-color:var(--g)"><b>Gmail pidió confirmar el reenvío</b>${c.gmailCodigo?' · código <b>'+es(c.gmailCodigo)+'</b>':''}<p><a class="btn" style="text-decoration:none;background:var(--g);color:#fff" target="_blank" rel="noopener" href="${es(c.gmailLink)}">Confirmar reenvío en Gmail</a></p></div>`:''}
+<h4>Pasos (se hacen una sola vez)</h4><ol style="padding-left:20px;line-height:1.7">
+<li>En la app de cada banco activa los avisos por correo de pagos recibidos.</li>
+<li>Abre Gmail en un computador (o en Chrome con "Sitio de escritorio"): ⚙️ › Ver toda la configuración › <b>Reenvío y correo POP/IMAP</b> › <b>Agregar una dirección de reenvío</b> › pega <b>${es(pg.direccion||'tu dirección cconse-…')}</b>.</li>
+<li>Vuelve a esta pantalla: aparece el botón verde <b>Confirmar reenvío en Gmail</b>. Tócalo y confirma. En Gmail deja marcado <b>Inhabilitar reenvío</b>; el filtro del paso 4 hace el trabajo.</li>
+<li>Gmail › <b>Filtros y direcciones bloqueadas</b> › <b>Crear un filtro</b> › en <b>De</b> pega:<br><code style="user-select:all;word-break:break-all">${BAN_FILTRO}</code> <button class="btn s sm" onclick="navigator.clipboard&&navigator.clipboard.writeText('${BAN_FILTRO}');this.textContent='Copiado'">Copiar</button><br>› Crear filtro › marca <b>Reenviarlo a</b> y elige la dirección de arriba › Crear filtro. Si ya tienes un filtro de Conty POS o Conty Pagos, crea este aparte.</li>
+<li>Prueba: en POS o en un crédito toca <b>Cobrar por transferencia o QR</b> por $1,000 y págalo desde otro celular.</li></ol>
+${(c.ignorados||[]).length?'<details><summary>Últimos correos que no se tomaron como pago</summary>'+tbl(['Hora','De','Asunto','Motivo'],c.ignorados.slice().reverse().map(x=>[new Date(x.ms).toLocaleString('es-CO'),es(x.de),es(x.asunto),es(x.motivo)]))+'</details>':''}</div>
+${catEditor()}`};
+const catEditor=()=>`<div class="card"><h3>Categorías de productos</h3><p style="color:var(--m)"><b>Por unidad:</b> cada producto lleva su serial (motos con chasis, celulares con IMEI). <b>Por cantidad:</b> se controla el stock (llantas, baterías, accesorios). El IVA se usa en la factura DIAN; confírmalo con tu contador.</p>
+${tbl(['Ícono','Nombre','Control','Campos','Serial','IVA %','Garantía (meses)','En tienda',''],cats().map(c=>[`<input value="${es(c.ic)}" style="width:56px" onchange="setCat('${c.id}','ic',this.value)">`,`<input value="${es(c.n)}" onchange="setCat('${c.id}','n',this.value)">`,c.modo=='u'?'Por unidad':'Por cantidad',c.modo=='u'?`<input value="${es(c.campos.map(f=>f.l).join(', '))}" onchange="setCampos('${c.id}',this.value)" title="Separados por coma">`:'—',c.modo=='u'?`<select onchange="setCat('${c.id}','ser',this.value)">${opt(c.campos,f=>f.k,f=>es(f.l),c.ser,'Ninguno')}</select>`:'—',`<input type="number" value="${c.iva}" style="width:70px" onchange="setCat('${c.id}','iva',+this.value)">`,`<input type="number" value="${c.gar}" style="width:70px" onchange="setCat('${c.id}','gar',+this.value)">`,`<input type="checkbox" ${c.tienda?'checked':''} onchange="setCat('${c.id}','tienda',this.checked?1:0)" style="width:auto">`,inUse(c.id)?'<small style="color:var(--m)">En uso</small>':`<button class="btn x sm" onclick="delCat('${c.id}')">Quitar</button>`]))}
+<h4>Nueva categoría</h4><div class="row"><label>Nombre<input id="nc1" placeholder="Ej. Televisores"></label><label style="max-width:90px">Ícono<input id="nc2" value="📦"></label><label>Control<select id="nc3"><option value="u">Por unidad (con serial)</option><option value="c">Por cantidad (stock)</option></select></label><label>Campos, si es por unidad<input id="nc4" placeholder="Ej. Pulgadas, Serial"></label><button class="btn" onclick="addCat()">Agregar</button></div></div>`;
+const RES=['id','cat','ma','mo','col','pr','co','se','ing','e','n','t','st','mn'],
+slug=s=>{let k=String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'')||('c'+(++uid));return RES.includes(k)?'x_'+k:k};
+function ensureCats(){if(!db.cat.length)db.cat=JSON.parse(JSON.stringify(DEFCATS))}
+function setCat(id,k,v){ensureCats();let c=db.cat.find(x=>x.id==id);if(!c)return;c[k]=v;save();go()}
+function setCampos(id,t){ensureCats();let c=db.cat.find(x=>x.id==id),old=c.campos;c.campos=t.split(',').map(s=>s.trim()).filter(Boolean).map(l=>{let o=old.find(f=>f.l.toLowerCase()==l.toLowerCase());return o?{k:o.k,l}:{k:slug(l),l}});if(!c.campos.find(f=>f.k==c.ser))c.ser=(c.campos[c.campos.length-1]||{}).k||'';save();go()}
+function addCat(){let n=q('#nc1').value.trim();if(!n)return;ensureCats();let id=slug(n);while(db.cat.find(c=>c.id==id))id+='_2';
+let u=q('#nc3').value=='u',campos=u?q('#nc4').value.split(',').map(s=>s.trim()).filter(Boolean).map(l=>({k:slug(l),l})):[];
+db.cat.push({id,n,ic:q('#nc2').value||'📦',modo:u?'u':'c',campos,ser:(campos[campos.length-1]||{}).k||'',iva:19,gar:0,tienda:1});save();go()}
+const inUse=id=>db.m.some(m=>catM(m)==id)||db.r.some(r=>catR(r)==id)||db.v.some(v=>itemsDe(v).some(i=>i.cat==id));
+function delCat(id){ensureCats();db.cat=db.cat.filter(c=>c.id!=id);save();go()}
+
 async function api(p,b){let t=await auth.currentUser.getIdToken(),x=await fetch(p,{method:'POST',headers:{Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify(b)}),j=await x.json().catch(()=>({}));if(!x.ok)throw new Error(j.error||'Error del servidor');return j}
 const envWA=(c,n)=>api('/api/whatsapp',{c,n}).then(()=>alert0('Mensaje enviado ✔')).catch(e=>alert0(e.message));
 const emitir=id=>api('/api/factura',{v:id}).then(x=>alert0('Factura '+(x.num||'emitida')+' ✔')).catch(e=>alert0(e.message));
-const fe=()=>`<div class="card"><h3>Facturación electrónica DIAN</h3>${tbl(['Venta','Cliente','Moto','Total','Factura',''],db.v.map(x=>[x.f,cli(x.cl).n,nm(mo(x.m)),fm(x.pr-x.d),x.fe?`<span class="t">${x.fe.num||'emitida'}</span>`:'<span class="t y">Pendiente</span>',x.fe?(x.fe.url?`<a href="${x.fe.url}" target="_blank">Ver</a>`:''):`<button class="btn sm" onclick="emitir('${x.id}')">Emitir</button>`]))}</div>`;
+const fe=()=>`<div class="card"><h3>Facturación electrónica DIAN</h3>${tbl(['Venta','Cliente','Productos','Total','Factura',''],db.v.map(x=>[x.f,es(cli(x.cl).n),es(vDesc(x)),fm(x.pr-x.d),x.fe?`<span class="t">${x.fe.num||'emitida'}</span>`:'<span class="t y">Pendiente</span>',x.fe?(x.fe.url?`<a href="${x.fe.url}" target="_blank">Ver</a>`:''):`<button class="btn sm" onclick="emitir('${x.id}')">Emitir</button>`]))}</div>`;
 const FB={apiKey:"AIzaSyDfY4X6MMQi5P11LDDFqvZNBTZvdgVOXaU",authDomain:"conty-concesonario-moto.firebaseapp.com",projectId:"conty-concesonario-moto",storageBucket:"conty-concesonario-moto.firebasestorage.app",messagingSenderId:"587525521105",appId:"1:587525521105:web:5bcf5b48032fc81cb98ff0"};
 const OWNER='admin@contyconse.com';
 firebase.initializeApp(FB);const auth=firebase.auth(),fs=firebase.firestore();
-const CN={m:'motos',cli:'clientes',c:'creditos',v:'ventas',pag:'pagos',ges:'gestiones',p:'prospectos',o:'ordenes',r:'repuestos',ct:'citas_taller'},
-NAVR={vendedor:['dash','pos','inv','crm','cred','tal','cit','rep','tienda','portal'],cobrador:['cob','cred','portal'],mecanico:['tal','cit','rep'],pub:['tienda','portal']},
+const CN={m:'motos',cli:'clientes',c:'creditos',v:'ventas',pag:'pagos',ges:'gestiones',p:'prospectos',o:'ordenes',r:'repuestos',ct:'citas_taller',cat:'categorias'},
+NAVR={vendedor:['dash','pos','inv','crm','cred','tal','cit','rep','pag','tienda','portal'],cobrador:['cob','cred','pag','portal'],mecanico:['tal','cit','rep'],pub:['tienda','portal']},
 ok=v=>!NAVR[ROL]||NAVR[ROL].includes(v),nid=()=>'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),
 sj=o=>JSON.stringify(o,(k,v)=>v&&typeof v=='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce((a,i)=>(a[i]=v[i],a),{}):v);
 let ROL='pub',ME={},USERS=[],AV=[],last={},lastC={},lastP={},got={},ready=false,unsubs=[];
@@ -293,15 +435,16 @@ function lin(c){let e=q('#le').value,p=q('#lp').value;(c?auth.createUserWithEmai
 function sync(col,o,L,b){Object.keys(o).forEach(i=>{let j=sj(o[i]);if(L[i]!==j){L[i]=j;b.set(fs.collection(col).doc(i),o[i])}});Object.keys(L).forEach(i=>{if(!o[i]){delete L[i];b.delete(fs.collection(col).doc(i))}})}
 function save(){if(!ready||ROL=='pub'||!db)return;let b=fs.batch();
 Object.keys(CN).forEach(k=>{let seen={};db[k].forEach(x=>{x.id=x.id||nid();seen[x.id]=1;let j=sj(x);if(last[k][x.id]!==j){last[k][x.id]=j;b.set(fs.collection(CN[k]).doc(x.id),JSON.parse(j))}});Object.keys(last[k]).forEach(i=>{if(!seen[i]){delete last[k][i];b.delete(fs.collection(CN[k]).doc(i))}})});
-let cat={},por={};db.m.filter(m=>m.e=='Disponible').forEach(m=>cat[m.id]={id:m.id,ma:m.ma,mo:m.mo,cc:m.cc,col:m.col,pr:m.pr});
+let cat={},por={};db.m.filter(m=>m.e=='Disponible'&&ca(catM(m)).tienda).forEach(m=>cat[m.id]={id:m.id,cat:catM(m),catN:ca(catM(m)).n,ic:ca(catM(m)).ic,ma:m.ma||'',mo:m.mo||'',det:detM(m),col:m.col||'',pr:+m.pr||0});
+db.r.filter(r=>catR(r)&&ca(catR(r)).tienda&&(+r.st||0)>0).forEach(r=>cat['q_'+r.id]={id:'q_'+r.id,cat:catR(r),catN:ca(catR(r)).n,ic:ca(catR(r)).ic,ma:r.n,mo:'',det:'',col:'',pr:+r.pr||0,q:1});
 const pk=cl=>{if(!cl.ced||!cl.tel)return null;let id=cl.ced+'_'+String(cl.tel).slice(-4);return por[id]=por[id]||{n:cl.n,cs:[],os:[]}};
 db.o.filter(o=>o.est!='cancelada'&&(o.est!='entregado'||dif(H,o.fe||H)<=30)).forEach(o=>{let d=pk(cli(o.cl));if(d){let k=co(o);d.os.push({num:o.num,veh:vehT(o),est:EO[o.est],tot:k.total,sal:k.saldo})}});
-db.c.forEach(c=>{let cl=cli(c.cl),d=pk(cl);if(!d)return;let id=cl.ced+'_'+String(cl.tel).slice(-4);por[id].cs.push({id:c.id,mo:nm(mo(c.m)),cu:c.cuotas.map(x=>({n:x.n,venc:x.venc,v:x.v,p:x.p}))})});
+db.c.forEach(c=>{let cl=cli(c.cl),d=pk(cl);if(!d)return;let id=cl.ced+'_'+String(cl.tel).slice(-4);por[id].cs.push({id:c.id,mo:cDesc(c),cu:c.cuotas.map(x=>({n:x.n,venc:x.venc,v:x.v,p:x.p}))})});
 sync('catalogo',cat,lastC,b);sync('portal',por,lastP,b);b.commit().catch(e=>console.log(e))}
-function arranca(){if(!ready){ready=true;if(ROL=='admin'&&!db.m.length&&!db.cli.length){seedDB();save()}}go()}
+function arranca(){if(!ready){ready=true;if(ROL=='admin'&&!db.m.length&&!db.cli.length){seedDB();save()}else if(ROL=='admin'&&!db.cat.length){ensureCats();save()}}go()}
 function showLogin(){q('#lg').style.display='flex'}
 function salir(){ROL=='pub'?showLogin():auth.signOut()}
-function pub(v){ROL='pub';db=emptyDB();q('#lg').style.display='none';q('#so').textContent='Ingresar';
+function pub(v){ROL='pub';db=emptyDB();q('#lg').style.display='none';q('#so').textContent='Ingresar';fs.doc('config/negocio').get().then(d=>{if(d.exists){CFG.negocio=d.data();go()}}).catch(()=>{});
 fs.collection('catalogo').get().then(s=>{db.m=s.docs.map(d=>({...d.data(),e:'Disponible'}))}).catch(()=>{}).then(()=>{location.hash=v;go()})}
 function procSol(sn){if(!ready)return setTimeout(()=>procSol(sn),800);if(!sn.docs.length)return;let b=fs.batch();sn.docs.forEach(d=>{let o=d.data(),id='S'+d.id;if(!db.p.find(x=>x.id==id))db.p.push({id,n:o.n,tel:o.tel,mo:o.mo,e:0,vd:'Web',f:o.f});b.delete(d.ref)});save();b.commit();if(cur=='crm')go()}
 function procCit(sn){if(!ready)return setTimeout(()=>procCit(sn),800);if(!sn.docs.length)return;let b=fs.batch();sn.docs.forEach(d=>{let o=d.data(),id='W'+d.id;if(!db.ct.find(x=>x.id==id))db.ct.push({id,f:o.f,h:o.h,n:o.n,tel:o.tel,moto:o.moto,sv:o.sv,est:'pendiente',web:1});b.delete(d.ref)});save();b.commit();if(cur=='cit'||cur=='tal')go()}
@@ -317,5 +460,9 @@ Object.keys(CN).forEach(k=>unsubs.push(fs.collection(CN[k]).onSnapshot(sn=>{let 
 if(ROL=='admin')unsubs.push(fs.collection('usuarios').onSnapshot(sn=>{USERS=sn.docs.map(d=>({id:d.id,...d.data()}));if(ready&&cur=='usr')go()}));
 if(ROL=='admin'||ROL=='vendedor')unsubs.push(fs.collection('solicitudes').onSnapshot(procSol));
 if(ROL!='cobrador')unsubs.push(fs.collection('citas_web').onSnapshot(procCit));
-unsubs.push(fs.collection('avisos').onSnapshot(sn=>{AV=sn.docs.map(d=>({id:d.id,...d.data()}));if(ready&&cur=='cob')go()}))});
+unsubs.push(fs.collection('avisos').onSnapshot(sn=>{AV=sn.docs.map(d=>({id:d.id,...d.data()}));if(ready&&cur=='cob')go()}));
+unsubs.push(fs.collection('config').onSnapshot(sn=>{sn.docs.forEach(d=>CFG[d.id]=d.data());if(ready&&['aj','pag','tienda'].includes(cur))go();else if(ready)q('#nb').textContent=(CFG.negocio||{}).nombre||''},e=>console.log(e)));
+PB=[];ALP=[];pbIni=0;ESP=null;
+if(ROL!='mecanico')unsubs.push(fs.collection('pagos_banco').where('recibidoMs','>=',Date.now()-7*864e5).orderBy('recibidoMs','desc').onSnapshot(onPB,e=>console.log(e)));
+if(ROL=='admin')unsubs.push(fs.collection('alertas_pago').onSnapshot(sn=>{ALP=sn.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.creadoMs||0)-(a.creadoMs||0));if(ready&&cur=='pag')go()},e=>console.log(e)))});
 </script></body></html>

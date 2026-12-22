@@ -42,3 +42,43 @@ Pestañas **Taller**, **Citas taller** y **Repuestos** (admin, vendedor y el rol
 - Resumen y Finanzas incluyen los ingresos y la utilidad del taller.
 
 **Vuelve a pegar las reglas de Firestore** (colecciones nuevas: ordenes, repuestos, citas_taller, citas_web).
+
+## Varias categorías de productos (motos, celulares, llantas, baterías…)
+- **Ajustes › Categorías**: se crean y editan categorías. *Por unidad* llevan serial (motos: chasis; celulares: IMEI). *Por cantidad* llevan stock (llantas, baterías, accesorios, repuestos). Cada categoría tiene su IVA (para la factura DIAN, confírmalo con tu contador), sus meses de garantía y si se muestra en la tienda.
+- **Inventario**: productos por unidad con filtro por categoría y **búsqueda de garantía** por serial, IMEI, chasis, nombre o cédula.
+- **Productos**: productos por cantidad y servicios del taller, con stock mínimo y entradas.
+- **POS con carrito**: varios productos de distintas categorías en una sola venta, de contado o financiada. El crédito sale por el total.
+- **Resumen › Por categoría**: ventas, unidades, margen, cartera y morosidad de cada categoría.
+- **Tienda**: filtro por categoría y simulador de cuotas para cualquier producto.
+
+## Verificación de pagos con el banco (igual que Conty Pagos)
+El negocio reenvía desde Gmail los avisos de Nequi, Bancolombia y Daviplata a `cconse-xxxx@contypos.app`. Cloudflare los recibe, el Worker los manda a esta app y `api/correo-banco.js` revisa la **firma del banco**, lee el monto y el pagador y lo guarda en `pagos_banco`. Al cobrar por **transferencia o QR** (POS, crédito u orden de taller) la app espera ese valor, se pone verde y lo dice con voz. Un pantallazo nunca confirma un pago.
+
+### 1. Vercel (este proyecto)
+Settings › Environment Variables:
+| Variable | Valor |
+|---|---|
+| `CORREO_SECRET` | un texto largo inventado (el mismo va en el Worker) |
+| `CORREO_BUZON` | `cconse-xxxx` (la parte antes de @ de la dirección de este cliente) |
+| `FIREBASE_SERVICE_ACCOUNT` | ya existe (JSON de la cuenta de servicio) |
+Después: Deployments › Redeploy.
+
+### 2. Cloudflare (dominio contypos.app) — un solo Worker para todos los concesionarios
+1. Workers & Pages › Create › Worker › nombre `conty-concesionarios-correo` › Deploy › Edit code › pega `cloudflare/worker-concesionarios.js` › Deploy. **Este archivo no hace falta en GitHub.**
+2. Settings › Variables and Secrets:
+   - `DESTINOS` (Text): `{"cconse-xxxx":"https://concesionario-moto.vercel.app"}` — agrega una pareja por cada cliente.
+   - `CORREO_SECRET` (Secret): el mismo valor de Vercel.
+3. contypos.app › Email › Email Routing › Routing rules › Create address: `cconse-xxxx` › Action **Send to a Worker** › `conty-concesionarios-correo` › Save.
+
+### 3. En la app (lo hace el dueño del negocio)
+Ajustes › Verificación de pagos: pega la dirección `cconse-xxxx@contypos.app` y sigue los 5 pasos de Gmail (reenvío, botón verde de confirmación, filtro por remitente del banco, prueba con $1,000).
+
+### Si algo falla
+- Cloudflare › `conty-concesionarios-correo` › Observability › busca `RESULTADO:`.
+  - `dirección desconocida` → falta la pareja en `DESTINOS`.
+  - `401` → `CORREO_SECRET` no es igual en Cloudflare y Vercel.
+  - `sin firma válida del banco` → el correo no vino firmado por el banco (posible estafa; queda en Pagos › Alertas).
+  - `viene de otra cuenta` → se reenvió desde otro Gmail distinto al que se confirmó.
+- Pago **Por revisar**: el lector no entendió el monto; el admin lo corrige en Pagos › Ver correo.
+
+**Vuelve a pegar las reglas de Firestore** (colecciones nuevas: categorias, config, pagos_banco, alertas_pago).

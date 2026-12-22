@@ -24,6 +24,20 @@ service cloud.firestore {
         && request.resource.data.n is string && request.resource.data.n.size() < 100;
       allow read, delete: if taller();
     }
+    match /categorias/{i} { allow read: if staff(); allow write: if admin(); }
+    match /config/{x} {
+      allow read: if x == 'negocio' || staff();
+      allow write: if admin() && x != 'correo';
+    }
+    match /pagos_banco/{p} {
+      allow read: if staff();
+      allow update: if resource.data.estado != 'aplicado' && (
+          (admin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['estado','aplicado','monto']))
+          || (staff() && request.resource.data.estado == 'aplicado'
+              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['estado','aplicado'])));
+      allow create, delete: if false;
+    }
+    match /alertas_pago/{x} { allow read: if staff(); allow delete: if admin(); allow create, update: if false; }
     match /creditos/{i} { allow read, write: if staff(); }
     match /pagos/{i} { allow read, write: if staff(); }
     match /gestiones/{i} { allow read, write: if staff(); }
