@@ -71,7 +71,7 @@ vDesc=v=>itemsDe(v).map(i=>(i.c>1?i.c+' × ':'')+i.d).join(', '),
 cDesc=c=>c.desc||nm(mo(c.m)),cCat=c=>c.cat||'motos',
 itU=m=>({k:'u',id:m.id,d:nm(m),s:serial(m),c:1,p:+m.pr,co:+m.co||0,cat:catM(m),iva:+ca(catM(m)).iva||0,gar:+ca(catM(m)).gar||0}),
 itQ=(r,c)=>({k:'q',id:r.id,d:r.n,s:'',c,p:+r.pr,co:+r.co||0,cat:catR(r),iva:+ca(catR(r)).iva||0,gar:+ca(catR(r)).gar||0});
-const FREQ={d:{n:'Diaria',c:'diaria',cp:'diarias',pl:'días',f:1/30,ops:[20,30,45,60,90,120,180],def:60},s:{n:'Semanal',c:'semanal',cp:'semanales',pl:'semanas',f:7/30,ops:[4,8,12,16,24,36,48,52],def:24},q:{n:'Quincenal',c:'quincenal',cp:'quincenales',pl:'quincenas',f:.5,ops:[4,6,8,12,18,24,36,48],def:24},m:{n:'Mensual',c:'mensual',cp:'mensuales',pl:'meses',f:1,ops:[3,6,9,12,18,24,36,48],def:12}},
+const FREQ={d:{n:'Diaria',c:'diaria',cp:'diarias',pl:'días',f:1/30,ops:[20,30,45,60,90,120,180],def:60},s:{n:'Semanal',c:'semanal',cp:'semanales',pl:'semanas',f:7/30,ops:[4,8,12,16,24,36,48,52,60,64,72],def:24},q:{n:'Quincenal',c:'quincenal',cp:'quincenales',pl:'quincenas',f:.5,ops:[4,6,8,12,18,24,36,48],def:24},m:{n:'Mensual',c:'mensual',cp:'mensuales',pl:'meses',f:1,ops:[3,6,9,12,18,24,36,48],def:12}},
 frC=c=>FREQ[c.fr]||FREQ.m,
 vencN=(start,i,fr,sd)=>{if(fr=='d'){if(!sd)return A(start,i);let d=start,k=0;while(k<i){d=A(d,1);if(new Date(d+'T12:00').getDay()!=0)k++}return d}if(fr=='s')return A(start,7*i);if(fr=='q'){let d=MS(start,Math.floor(i/2));return i%2?A(d,15):d}return MS(start,i)},
 durTxt=(n,fr)=>{let dias=fr=='d'?n:fr=='s'?n*7:fr=='q'?n*15:n*30;return dias<60?dias+' días':dias<730?'unos '+Math.round(dias/30)+' meses':'unos '+(dias/365).toFixed(1).replace('.0','')+' años'};
