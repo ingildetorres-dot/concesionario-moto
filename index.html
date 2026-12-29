@@ -103,7 +103,7 @@ opt=(a,v,l,s,ph)=>(ph?'<option value="">'+ph+'</option>':'')+a.map(x=>`<option v
 bars=o=>{let mx=Math.max(1,...Object.values(o));return Object.entries(o).map(([k,v])=>`<div class="bar"><span>${k}</span><i style="width:${v/mx*55}%"></i>${fm(v)}</div>`).join('')},
 tbl=(h,r)=>`<div class="w"><table><tr>${h.map(x=>'<th>'+x+'</th>').join('')}</tr>${r.map(x=>'<tr>'+x.map(y=>'<td>'+y+'</td>').join('')+'</tr>').join('')}</table></div>`;
 const M=h=>{q('#mb').innerHTML=h;q('#m').style.display='block'},X=()=>{ESP=null;q('#m').style.display='none'};
-const V={},nav=[['dash','Resumen'],['pos','POS'],['inv','Inventario'],['crm','CRM'],['cred','Créditos'],['tal','Taller'],['cit','Citas taller'],['rep','Productos'],['pag','Pagos'],['cob','Cobranza'],['fin','Finanzas'],['tienda','Tienda'],['portal','Portal'],['usr','Usuarios'],['aj','Ajustes']];let cur='dash';
+const V={},nav=[['dash','Resumen'],['pos','POS'],['inv','Inventario'],['crm','CRM'],['cred','Alquiler'],['tal','Taller'],['cit','Citas taller'],['rep','Productos'],['pag','Pagos'],['cob','Cobranza'],['fin','Finanzas'],['tienda','Tienda'],['portal','Portal'],['usr','Usuarios'],['aj','Ajustes']];let cur='dash';
 function go(){if(!db)return;cur=location.hash.slice(1);if(!V[cur]||!ok(cur))cur=ok('dash')?'dash':ok('cob')?'cob':ok('tal')?'tal':'tienda';q('#nv').innerHTML=nav.filter(n=>ok(n[0])).map(n=>`<button class="${n[0]==cur?'on':''}" onclick="location.hash='${n[0]}'">${n[1]}</button>`).join('');q('#nb').textContent=(CFG.negocio||{}).nombre||'';q('#v').innerHTML=V[cur]();if(cur=='pos')ps();if(cur=='tienda')cargaTh();scrollTo(0,0)}
 onhashchange=go;
 // ---- Resumen
